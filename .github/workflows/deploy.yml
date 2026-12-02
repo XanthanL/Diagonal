@@ -38,7 +38,18 @@ jobs:
         # prebuild 钩子会先跑 scripts/optimize-images.js（生成图片 WebP 变体）
         # 和 scripts/sync-sites.js（同步静态子站进 public/）。
         # 两者都是「有则更好」的增强项：即使它们内部出错也不会让这一步失败。
-        run: npm run build
+        # 失败时把关键错误行同时写成 annotation，便于在无法读取 job 日志时定位。
+        run: |
+          npm run build > /tmp/diagonal-build.log 2>&1 || BUILD_CODE=$?
+          cat /tmp/diagonal-build.log
+          if [ "${BUILD_CODE:-0}" -ne 0 ]; then
+            echo "::group::Build failure detail"
+            tail -n 60 /tmp/diagonal-build.log
+            echo "::endgroup::"
+            grep -nE "Error|error|Failed|failed|ERR!|Cannot|Module not found|EPERM|ENOENT" /tmp/diagonal-build.log \
+              | tail -n 15 | while IFS= read -r line; do echo "::error::${line:0:280}"; done
+            exit "${BUILD_CODE}"
+          fi
       - name: Verify export
         # 2026-10-17 的教训：部署曾静默失败过一次（构建挂掉 → deploy 被 skipped），
         # 线上因此停留在旧版本而没人察觉。这里在日志里留下「产物确实完好」的证据，
