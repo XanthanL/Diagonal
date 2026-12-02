@@ -16,7 +16,7 @@
 
 ## 1. 现状实测（源码 + 首屏截图，不是印象）
 
-实测方式：`out/` 起本地静态服务，无头 Chrome 1440×900 / 390×844 抓首屏并读 computed style。数据与截图见同目录 `current-probe.json`、`current-*.png`。
+实测方式：`out/` 起本地静态服务，无头 Chrome 1440×900 / 390×844 抓首屏并读 computed style。数据与截图见同目录 `current-probe.json`、`current-*.webp`。
 
 | 项 | 实测值 | 出处 |
 |---|---|---|
@@ -231,4 +231,4 @@ docs/atelier/*                  本调查、规格、生图清单、实测截图
 - 375px 标题无孤字；最长中文段落回行不跳行；中英混排不粘连。
 - 关掉动效后坐标板仍可读；切 zh/en 后坐标与编号不变。
 - `audit_tokens.py --anchor archival-index` F 0。
-- 旧两套主题首屏截图与 `current-*.png` 同视口比对无差异。
+- 旧两套主题首屏截图与 `current-*.webp` 同视口比对无差异。
