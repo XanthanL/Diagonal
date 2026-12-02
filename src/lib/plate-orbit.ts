@@ -26,6 +26,21 @@ export const GLOBE = {
   lightLatMax: 78,
 } as const;
 
+/**
+ * 观测窗镜头。1 = 完整地球；> 1 = 把镜头推近到中国及邻区（球缘移出画面，
+ * 看到的是地表局部而非一颗完整的球）。默认倍率不手填，由 fitZoom() 按
+ * 窗口尺寸和下面的取景框复算，所以桌面 / 手机各拿到自己合适的取景。
+ */
+export const ZOOM = {
+  min: 1,
+  max: 6,
+  step: 0.1,
+  /** 取景框：含腾冲—黑河两端与全部 19 个真实定点，四周留出邻区。 */
+  focus: { west: 74, east: 142, south: 15, north: 56 },
+  /** 相对可用画面的留白系数。 */
+  pad: 0.88,
+} as const;
+
 /** 每个航次的播放时长（毫秒）。停留短、起飞长，纯粹是阅读节奏，不是真实耗时。 */
 export const LEG_MS = { arrive: 1050, depart: 2100, hold: 760 } as const;
 
@@ -55,6 +70,45 @@ export function orthoUnit(
   const y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * cp * Math.cos(d);
   const z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * cp * Math.cos(d);
   return { x, y, z, visible: z > 0 };
+}
+
+/**
+ * 自动取景：把取景框四条边离散采样后投到单位球面，量出它占的单位宽高，
+ * 再按当前画布的可用面积反推倍率。球面是弯的，只取四个角会低估跨度，
+ * 所以沿边采样；倍率被 clamp 回 [min, max]，不会因极窄窗口把地球放大失真。
+ */
+export function fitZoom(w: number, h: number, baseR: number): number {
+  const { west, east, south, north } = ZOOM.focus;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const sample = (lon: number, lat: number) => {
+    const u = orthoUnit(lon, lat);
+    if (!u.visible) return;
+    minX = Math.min(minX, u.x);
+    maxX = Math.max(maxX, u.x);
+    minY = Math.min(minY, u.y);
+    maxY = Math.max(maxY, u.y);
+  };
+  const N = 28;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    sample(west + (east - west) * t, south);
+    sample(west + (east - west) * t, north);
+    sample(west, south + (north - south) * t);
+    sample(east, south + (north - south) * t);
+  }
+  const spanX = Math.max(0.05, maxX - minX);
+  const spanY = Math.max(0.05, maxY - minY);
+  // 下方 30px 是时间刻度，上下再各留一点，避免站点标签贴边
+  const availW = Math.max(120, (w - 44) * ZOOM.pad);
+  const availH = Math.max(120, (h - 74) * ZOOM.pad);
+  return clamp(
+    Math.min(availW / (spanX * baseR), availH / (spanY * baseR)),
+    ZOOM.min,
+    ZOOM.max,
+  );
 }
 
 function toVec(lon: number, lat: number): [number, number, number] {
@@ -149,10 +203,10 @@ export const GRATICULE: GeoPoint[][] = (() => {
  * 灯点明暗：经纬格索引的确定性哈希。只用于产生印刷网点般的颗粒，
  * 不模拟人口或真实亮度，也不含每帧随机数（同一格永远同一个值）。
  */
-export function dotBrightness(lon: number, lat: number): number {
+export function dotBrightness(lon: number, lat: number, salt = 0): number {
   const i = Math.round((lon + 179) / 2);
   const j = Math.round((lat + 89) / 2);
-  let h = (i * 374761393 + j * 668265263) | 0;
+  let h = (i * 374761393 + j * 668265263 + Math.imul(salt, 2246822519)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967295;
@@ -164,11 +218,11 @@ export function dotBrightness(lon: number, lat: number): number {
  * 抖动 ±0.85° 就散成颗粒；高纬度经度压缩，按 cos(lat) 概率抽稀以免堆成实线。
  * 全是 (i, j) 的哈希，不随帧变化。
  */
-export function dotJitter(lon: number, lat: number): [number, number, number] {
+export function dotJitter(lon: number, lat: number, salt = 0): [number, number, number] {
   const i = Math.round((lon + 179) / 2);
   const j = Math.round((lat + 89) / 2);
   const hash = (x: number) => {
-    let h = Math.imul(x ^ 0x9e3779b9, 2654435761);
+    let h = Math.imul((x + Math.imul(salt, 0x9e3779b9)) ^ 0x9e3779b9, 2654435761);
     h = Math.imul(h ^ (h >>> 15), 2246822519);
     h ^= h >>> 13;
     return (h >>> 0) / 4294967295;

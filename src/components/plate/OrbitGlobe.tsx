@@ -15,9 +15,11 @@ import {
   GRATICULE,
   HU_ARC,
   HU_GREAT_CIRCLE,
+  ZOOM,
   dotBrightness,
   dotJitter,
   epochAt,
+  fitZoom,
   legDuration,
   orthoUnit,
   type GeoPoint,
@@ -57,7 +59,11 @@ const pad3 = (n: number) => String(n).padStart(3, "0");
 interface Layout {
   w: number;
   h: number;
+  /** 完整地球时的半径，只由画布尺寸决定，不随倍率变化。 */
+  baseR: number;
+  /** 实际镜头的球半径 = baseR × zoom；球心始终在视野中心。 */
   R: number;
+  zoom: number;
   cx: number;
   cy: number;
   rulerY: number;
@@ -65,12 +71,32 @@ interface Layout {
   rulerX1: number;
 }
 
-function layoutOf(w: number, h: number): Layout {
+/**
+ * "auto" 时按取景框复算倍率。球心固定在 (cx, cy) 也就是投影中心（东亚），
+ * 所以推近后中国恒在画面中央，球缘自然移出画布 —— 是地表局部视角，不是
+ * 把一个更大的地球塞进窗口。
+ */
+function layoutOf(w: number, h: number, zoom: number | "auto"): Layout {
   const rulerY = h - 30;
-  const R = Math.max(70, Math.min(w * 0.4, h * 0.415, (rulerY - 52) / 2));
+  const baseR = Math.max(70, Math.min(w * 0.4, h * 0.415, (rulerY - 52) / 2));
+  const z =
+    zoom === "auto"
+      ? fitZoom(w, h, baseR)
+      : Math.min(ZOOM.max, Math.max(ZOOM.min, zoom));
   const cx = w / 2;
-  const cy = Math.max(R + 14, Math.min(h * 0.44, rulerY - R - 22));
-  return { w, h, R, cx, cy, rulerY, rulerX0: 22, rulerX1: w - 22 };
+  const cy = Math.max(baseR + 14, Math.min(h * 0.44, rulerY - baseR - 22));
+  return {
+    w,
+    h,
+    baseR,
+    R: baseR * z,
+    zoom: z,
+    cx,
+    cy,
+    rulerY,
+    rulerX0: 22,
+    rulerX1: w - 22,
+  };
 }
 
 /** 经纬度 → 屏幕坐标；z 用于临边压暗，visible 决定是否落笔。 */
@@ -93,11 +119,15 @@ function traceArc(
   const last = Math.min(pts.length - 1, Math.max(0, end));
   const whole = Math.floor(last);
   const frac = last - whole;
+  // 推近后 2° 一段的构造线会显出折角，按倍率插值细分；跨 ±180° 的段不插值，
+  // 否则会把球面相邻的两点连成绕地球半圈的假线。
+  const sub = Math.max(1, Math.min(6, Math.ceil(L.zoom * 0.75)));
   ctx.beginPath();
   let pen = false;
   const put = (p: GeoPoint) => {
     const q = P(p, L);
-    if (!q.ok) {
+    // 局部视角下绝大多数构造线在画面外：出画就断笔，不画也不累积路径
+    if (!q.ok || q.x < -20 || q.x > L.w + 20 || q.y < -20 || q.y > L.rulerY + 8) {
       pen = false;
       return;
     }
@@ -108,7 +138,17 @@ function traceArc(
       ctx.lineTo(q.x, q.y);
     }
   };
-  for (let i = 0; i <= whole; i++) put(pts[i]);
+  for (let i = 0; i <= whole; i++) {
+    const a = pts[i];
+    put(a);
+    if (sub > 1 && i < whole && Math.abs(pts[i + 1].lon - a.lon) < 180) {
+      const b = pts[i + 1];
+      for (let s = 1; s < sub; s++) {
+        const t = s / sub;
+        put({ lon: a.lon + (b.lon - a.lon) * t, lat: a.lat + (b.lat - a.lat) * t });
+      }
+    }
+  }
   if (frac > 0 && whole + 1 < pts.length) {
     const a = pts[whole];
     const b = pts[whole + 1];
@@ -155,8 +195,9 @@ function drawStatic(
   board: PlateBoard,
 ) {
   const { cx, cy, R } = L;
-  // 手机画布半径小，端点文字会压住站点标签：只留十字，文字交给窗下图注
-  const compact = R < 165;
+  // 手机画布半径小，端点文字会压住站点标签：只留十字，文字交给窗下图注。
+  // 用完整地球的 baseR 判定，否则一推近 compact 就会误变成桌面尺寸。
+  const compact = L.baseR < 165;
 
   ctx.fillStyle = "#080A0C";
   ctx.fillRect(0, 0, L.w, L.h);
@@ -206,26 +247,43 @@ function drawStatic(
     ctx.stroke();
   }
 
-  // 灯光点阵：真实陆地掩模的抽样，按确定性哈希分 6 档亮度，临边压暗
+  // 灯光点阵：真实陆地掩模的 2° 抽样，按确定性哈希分 6 档亮度，临边压暗。
+  // 推近后一个 2° 格在屏幕上会撑成一块，子点要按「面积」补（zoom²）而不是按
+  // 线性倍率，否则 6× 就散成星空。子点的抖动 / 明暗 / 抽稀全部来自 (格, salt)
+  // 的确定性哈希，不含每帧随机数。
   const buckets: number[][] = Array.from({ length: 6 }, () => []);
+  const subDots = Math.max(1, Math.min(24, Math.round(L.zoom * L.zoom * 0.95)));
+  const dotScale = Math.min(1.7, 0.9 + L.zoom * 0.11);
+  const padPx = R * 0.07;
   for (const [lon, lat] of landDots()) {
     if (lat < GLOBE.lightLatMin || lat > GLOBE.lightLatMax) continue;
-    const [jx, jy, keep] = dotJitter(lon, lat);
-    // 高纬度经度压缩，按 cos(lat) 抽稀，避免点阵连成实线
-    if (keep > Math.min(1, Math.cos((lat * Math.PI) / 180) / 0.64)) continue;
-    const u = orthoUnit(lon + jx, lat + jy);
-    if (!u.visible) continue;
-    const b = dotBrightness(lon, lat);
-    const level = Math.max(
-      0,
-      Math.min(5, Math.floor((0.25 + b * 0.75) * 6 * (0.35 + 0.65 * u.z))),
-    );
-    buckets[level].push(cx + u.x * R, cy - u.y * R);
+    // 整格粗筛：格心投影在画面外就跳过整格，高倍率下不必为画外的格算子点
+    const g = orthoUnit(lon, lat);
+    if (!g.visible) continue;
+    const gx = cx + g.x * R;
+    const gy = cy - g.y * R;
+    if (gx < -padPx || gx > L.w + padPx || gy < -padPx || gy > L.rulerY + padPx) continue;
+    for (let s = 0; s < subDots; s++) {
+      const [jx, jy, keep] = dotJitter(lon, lat, s);
+      // 高纬度经度压缩，按 cos(lat) 抽稀，避免点阵连成实线
+      if (keep > Math.min(1, Math.cos((lat * Math.PI) / 180) / 0.64)) continue;
+      const u = orthoUnit(lon + jx, lat + jy);
+      if (!u.visible) continue;
+      const x = cx + u.x * R;
+      const y = cy - u.y * R;
+      if (x < -4 || x > L.w + 4 || y < -4 || y > L.rulerY + 4) continue;
+      const b = dotBrightness(lon, lat, s);
+      const level = Math.max(
+        0,
+        Math.min(5, Math.floor((0.25 + b * 0.75) * 6 * (0.35 + 0.65 * u.z))),
+      );
+      buckets[level].push(x, y);
+    }
   }
   for (let k = 0; k < 6; k++) {
     const arr = buckets[k];
     if (!arr.length) continue;
-    const size = 1 + k * 0.22;
+    const size = (1 + k * 0.22) * dotScale;
     ctx.fillStyle = LIGHT_PALETTE[k];
     for (let i = 0; i < arr.length; i += 2) {
       ctx.fillRect(arr[i] - size / 2, arr[i + 1] - size / 2, size, size);
@@ -284,10 +342,16 @@ function drawStatic(
   endpoint({ lon: HU_SW.lon, lat: HU_SW.lat }, HU_SW.en);
   endpoint({ lon: HU_NE.lon, lat: HU_NE.lat }, HU_NE.en);
 
-  // 真实站点：半径由记录数决定；CD 与 ZG 仅差约 1.3°，标签按 y 避让并引出
+  // 真实站点：半径由记录数决定；CD 与 ZG 仅差约 1.3°，标签按 y 避让并引出。
+  // 局部视角下多数站点在画面外，先按屏幕范围过滤；靠近右缘的标签改到左侧。
   const placed = orbit.nodes
     .map((n) => ({ n, q: P({ lon: n.lon, lat: n.lat }, L) }))
-    .filter((o) => o.q.ok)
+    .filter(
+      (o) =>
+        o.q.ok &&
+        o.q.x > -20 && o.q.x < L.w + 20 &&
+        o.q.y > -20 && o.q.y < L.rulerY + 8,
+    )
     .sort((a, b) => a.q.y - b.q.y);
   let prevLabelY = -Infinity;
   for (const { n, q } of placed) {
@@ -301,16 +365,21 @@ function drawStatic(
     ctx.beginPath();
     ctx.arc(q.x, q.y, 1.7, 0, Math.PI * 2);
     ctx.fill();
-    const labelY = Math.max(q.y - 4, prevLabelY + 14);
-    const lx = Math.min(L.w - 76, q.x + rr + 12);
+    const labelY = Math.min(L.rulerY - 12, Math.max(14, q.y - 4, prevLabelY + 14));
+    const toRight = q.x < L.w - 128;
+    const lx = toRight
+      ? Math.min(L.w - 76, q.x + rr + 12)
+      : Math.max(78, q.x - rr - 12);
     ctx.strokeStyle = "rgba(242,224,190,0.22)";
     ctx.beginPath();
-    ctx.moveTo(q.x + rr, q.y);
-    ctx.lineTo(lx - 4, labelY);
+    ctx.moveTo(q.x + (toRight ? rr : -rr), q.y);
+    ctx.lineTo(lx + (toRight ? -4 : 4), labelY);
     ctx.stroke();
     ctx.font = `${compact ? 8 : 9}px ${MONO}`;
+    ctx.textAlign = toRight ? "left" : "right";
     ctx.fillStyle = "rgba(244,230,206,0.82)";
     ctx.fillText(`${n.code} · ${String(n.count).padStart(2, "0")}`, lx, labelY - 2);
+    ctx.textAlign = "left";
     prevLabelY = labelY;
   }
 
@@ -439,6 +508,16 @@ export function OrbitGlobe({
   const dirtyRef = useRef(true);
   const animRef = useRef({ leg: 0, progress: 0, last: 0 });
 
+  // 镜头倍率："auto" = 按窗口尺寸自动取景中国；数字 = 用户锁定倍率。
+  // 渲染循环只挂载一次，交互通过 ref 改写，不重建 rAF / ResizeObserver。
+  const zoomRef = useRef<number | "auto">("auto");
+  const effectiveZoomRef = useRef(1);
+  const rebuildRef = useRef<() => void>(() => {});
+  const zoomApplyRef = useRef<(z: number | "auto") => void>(() => {});
+  const [autoFit, setAutoFit] = useState(true);
+  const [zoomValue, setZoomValue] = useState<number>(ZOOM.min);
+  const [effectiveZoom, setEffectiveZoom] = useState(1);
+
   const dataRef = useRef({ board, orbit, byId });
   dataRef.current = { board, orbit, byId };
 
@@ -449,6 +528,32 @@ export function OrbitGlobe({
   const speedRef = useRef(speed);
   playingRef.current = playing;
   speedRef.current = speed;
+
+  const applyZoom = useCallback((next: number | "auto") => {
+    if (next === "auto") {
+      zoomRef.current = "auto";
+      setAutoFit(true);
+    } else {
+      const v = Math.min(
+        ZOOM.max,
+        Math.max(ZOOM.min, Math.round(next / ZOOM.step) * ZOOM.step),
+      );
+      zoomRef.current = v;
+      setAutoFit(false);
+      setZoomValue(v);
+    }
+    rebuildRef.current();
+  }, []);
+  zoomApplyRef.current = applyZoom;
+
+  const nudgeZoom = useCallback(
+    (dir: number) => {
+      const base =
+        zoomRef.current === "auto" ? effectiveZoomRef.current : (zoomRef.current as number);
+      applyZoom(base + dir * 0.25);
+    },
+    [applyZoom],
+  );
 
   const goto = useCallback((delta: number) => {
     const st = animRef.current;
@@ -489,11 +594,20 @@ export function OrbitGlobe({
       } else if (e.key === " ") {
         e.preventDefault();
         togglePlay();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        nudgeZoom(1);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        nudgeZoom(-1);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        applyZoom("auto");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goto, togglePlay]);
+  }, [goto, togglePlay, nudgeZoom, applyZoom]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -516,19 +630,25 @@ export function OrbitGlobe({
       drawDynamic(ctx, L, om, leg, st.progress, dataRef.current.byId);
     };
 
-    const resize = () => {
-      const rect = wrap.getBoundingClientRect();
-      const w = Math.max(260, Math.round(rect.width));
-      const h = Math.max(260, Math.round(rect.height));
-      const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
+    let size = { w: 0, h: 0, dpr: 1 };
+
+    /** 尺寸或倍率变化：重算取整、重画一次静态层，动态层照旧由 rAF 合成。 */
+    const rebuild = () => {
+      const { w, h, dpr } = size;
+      if (!w || !h) return;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const L = layoutOf(w, h);
-      layoutRef.current = L;
-      const off = document.createElement("canvas");
+      const L = layoutOf(w, h, zoomRef.current);
+      if (Math.abs(effectiveZoomRef.current - L.zoom) > 0.0001) {
+        effectiveZoomRef.current = L.zoom;
+        setEffectiveZoom(L.zoom);
+      }
+      // 复用同一张离屏画布：滚轮 / 滑块连续缩放时不再每次分配新 canvas
+      if (!staticRef.current) staticRef.current = document.createElement("canvas");
+      const off = staticRef.current;
       off.width = canvas.width;
       off.height = canvas.height;
       const octx = off.getContext("2d");
@@ -536,10 +656,20 @@ export function OrbitGlobe({
         octx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawStatic(octx, L, dataRef.current.orbit, dataRef.current.board);
       }
-      staticRef.current = off;
+      layoutRef.current = L;
       dirtyRef.current = true;
       paint();
     };
+
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      const w = Math.max(260, Math.round(rect.width));
+      const h = Math.max(260, Math.round(rect.height));
+      const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
+      size = { w, h, dpr };
+      rebuild();
+    };
+    rebuildRef.current = rebuild;
 
     const tick = (now: number) => {
       const st = animRef.current;
@@ -564,6 +694,22 @@ export function OrbitGlobe({
       raf = requestAnimationFrame(tick);
     };
 
+    // 原生非 passive 监听：滚轮在观测窗内调倍率，rAF 合并高频触控板事件
+    let wheelRaf = 0;
+    let pendingZoom = 1;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const base =
+        zoomRef.current === "auto" ? effectiveZoomRef.current : (zoomRef.current as number);
+      pendingZoom = base * (e.deltaY > 0 ? 0.93 : 1.075);
+      if (wheelRaf) return;
+      wheelRaf = requestAnimationFrame(() => {
+        wheelRaf = 0;
+        zoomApplyRef.current(pendingZoom);
+      });
+    };
+    wrap.addEventListener("wheel", onWheel, { passive: false });
+
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
@@ -571,6 +717,9 @@ export function OrbitGlobe({
     return () => {
       ro.disconnect();
       cancelAnimationFrame(raf);
+      if (wheelRaf) cancelAnimationFrame(wheelRaf);
+      wrap.removeEventListener("wheel", onWheel);
+      rebuildRef.current = () => {};
     };
   }, []);
 
@@ -582,6 +731,7 @@ export function OrbitGlobe({
     leg?.kind === "depart" ? c.legDepart : leg?.kind === "arrive" ? c.legArrive : c.legHold;
   const cityOf = (n: (typeof orbit.nodes)[number]) =>
     lang === "zh" ? n.city : n.cityEn || n.city;
+  const shownZoom = Math.round((autoFit ? effectiveZoom : zoomValue) / ZOOM.step) * ZOOM.step;
 
   return (
     <section className="plate-orbit" aria-label={c.orbit}>
@@ -599,6 +749,30 @@ export function OrbitGlobe({
               role="img"
               aria-label={c.baseLineArc}
             />
+          </div>
+          <div className="plate-orbit-zoom plate-mono">
+            <span className="plate-orbit-zoom-label">{c.zoom}</span>
+            <button type="button" aria-label="zoom out" onClick={() => nudgeZoom(-1)}>−</button>
+            <input
+              className="plate-orbit-zoom-range"
+              type="range"
+              min={ZOOM.min}
+              max={ZOOM.max}
+              step={ZOOM.step}
+              value={shownZoom}
+              onChange={(e) => applyZoom(Number(e.target.value))}
+              aria-label={c.zoom}
+            />
+            <button type="button" aria-label="zoom in" onClick={() => nudgeZoom(1)}>+</button>
+            <span className="plate-orbit-zoom-value">×{shownZoom.toFixed(1)}</span>
+            <button
+              type="button"
+              className="plate-orbit-zoom-auto"
+              data-on={autoFit}
+              onClick={() => applyZoom("auto")}
+            >
+              {c.zoomAuto}
+            </button>
           </div>
           <figcaption className="plate-orbit-window-cap plate-mono">
             <span>{c.baseLineArc}</span>
@@ -658,6 +832,7 @@ export function OrbitGlobe({
           </div>
 
           <p className="plate-orbit-note">{c.orbitHint}</p>
+          <p className="plate-orbit-zoom-hint plate-mono">{c.zoomHint}</p>
           <p className="plate-orbit-noplot plate-mono">{c.noProjection}</p>
         </aside>
       </div>

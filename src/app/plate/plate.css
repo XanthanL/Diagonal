@@ -760,6 +760,58 @@ html:has(.plate-root) > body {
   width: 100%;
   height: 100%;
 }
+/* 镜头倍率：仪器面板式的一行控件，接在观测窗下缘，不进暗场画布 */
+.plate-root .plate-orbit-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+.plate-root .plate-orbit-zoom-label { flex: 0 0 auto; color: var(--fg); }
+.plate-root .plate-orbit-zoom button {
+  flex: 0 0 auto;
+  min-width: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+}
+.plate-root .plate-orbit-zoom button:hover { color: var(--fg); }
+.plate-root .plate-orbit-zoom button[data-on="true"] { color: var(--accent); }
+.plate-root .plate-orbit-zoom button.plate-orbit-zoom-auto {
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--line-hard);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+}
+.plate-root .plate-orbit-zoom-range {
+  flex: 1 1 auto;
+  min-width: 56px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--fg);
+  cursor: ew-resize;
+}
+.plate-root .plate-orbit-zoom-value {
+  flex: 0 0 auto;
+  min-width: 38px;
+  text-align: right;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+/* 操作说明放右栏台账区，不挤进仪器控件行 */
+.plate-root .plate-orbit-zoom-hint {
+  margin: 4px 0 0;
+  font-size: 9px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+
 .plate-root .plate-orbit-window-cap {
   display: flex;
   justify-content: space-between;
@@ -878,6 +930,7 @@ html:has(.plate-root) > body {
     gap: var(--space-5);
   }
   .plate-root .plate-orbit-canvas-wrap { aspect-ratio: 1 / 1; }
+  .plate-root .plate-orbit-zoom-hint { display: none; }
   .plate-root .plate-orbit-head { flex-direction: column; gap: 2px; }
   .plate-root .plate-orbit-disclaimer { text-align: left; }
   .plate-root .plate-orbit-leg-num { font-size: 48px; }
@@ -886,6 +939,8 @@ html:has(.plate-root) > body {
 @media (max-width: 420px) {
   .plate-root .plate-orbit-window-cap { flex-direction: column; gap: 2px; }
   .plate-root .plate-orbit-controls { gap: var(--space-2); }
+  .plate-root .plate-orbit-zoom { gap: 4px; padding: 4px 6px; }
+  .plate-root .plate-orbit-zoom-range { min-width: 40px; }
   .plate-root .plate-views button { padding-left: 4px; padding-right: 4px; }
 }
 
