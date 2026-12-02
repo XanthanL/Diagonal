@@ -236,34 +236,37 @@ Phase 0 写「按 `location.code` 粗分」。落地前把两份台账全量统�
 
 root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`DropletLens`、`SiteThemeBackdrop`、`SiteFooter` 挂在**所有**页面上，嵌套 layout 摘不掉，而本任务不许改任何现有文件。解法是让 `.plate-root` 自己成为 `position:fixed; inset:0; z-index:100; overflow-y:auto` 的全屏滚动容器，直接盖住宿主全部固定层；`plate.css` 只在 `/plate` 被加载，因此旧页面永远读不到其中任何规则。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow:hidden }`，用于消掉底下那条多余滚动条，条件化且仅本页存在。
 
-### 12.4 验收结果（`plate-probe.json` 为原始输出）
+### 12.4 线上终版验收（`plate-probe.json` 为原始输出）
+
+验收对象是 CI 干净 checkout 构建后部署的 `https://www.diagonal-art.com/plate`，不是本地残缺的 `out/`。无头 Chrome 1440×900 / 390×844 / 375×812，首页用隔离浏览器上下文抓干净首访。
 
 | 项 | 实测 |
 |---|---|
 | INDEX | 19 个点 / 19 行标签 / 19 条引出线 / 24 根网格线 / 26 根密度条 / `247` 未落点 |
-| LEDGER | 266 行，编号 266→001 严格递减，默认按发布时间倒序 |
-| SPREAD | 封面图 `972×587` 真实加载、保持原比例、图注同轴、hash 定位可用 |
+| 线条层级 | 构造网格 `fg 7%`、刻度线 `fg 42%`、斜向基准轴 `fg 55%` —— computed style 逐条核对 |
+| LEDGER | 266 行，编号 266→001 严格递减，默认按发布时间倒序，无跳序 |
+| SPREAD | 封面图 `972×587` 真实加载、保持原比例、图注同轴、hash 定位可用、巨型编号只出现一次 |
 | 双语 | 切 en 后 19 个点位与短码逐一不变，只有标题/说明/尺标切换 |
-| 移动 | 390px 与 375px 横向溢出均为 0；坐标板 `display:none`，降级为 266 行纵向台账；SPREAD 单列 |
+| 移动 | 390px 与 375px 横向溢出均为 0；坐标板 `display:none`，降级为 266 行纵向台账；SPREAD 单列 358px |
 | 作用域 | `.plate-root` 满屏 1440×900、z=100；宿主 `--font-mono` 正确取到 `__JetBrains_Mono_*`；纸白 `rgb(250,250,248)` / 墨 `rgb(26,26,26)` |
-| 旧首页 | 与 Phase 0 原始 PNG 基准逐像素比对：干净首访下显著差异 1810 像素（占 0.14%，为新增 10px 入口 + 字体渲染抖动），无版面位移；`next lint` 零警告 |
-| 构建 | 本地完整 prebuild + 静态导出在 293 页版本通过（exit 0），`/plate` 5.73 kB / First Load 92.9 kB |
+| 旧首页 | 与 Phase 0 原始 PNG 基准逐像素比对：显著差异 **118 像素**，bbox 精确落在 `(13,876)–(75,883)`，即左下角那枚 10px 入口链接；无版面位移 |
 
-### 12.5 本地构建环境限制（诚实记录）
+### 12.5 线上发现并修掉的两个问题
 
-最终版只比通过构建的版本多一行 CSS 定位（把 `BASE LINE` 标签从标签列移到斜轴起点）。此后本地连续构建失败，原因与代码无关：
+1. **入口 404**。静态导出只产出 `out/plate.html`，GitHub Pages 上 `/plate` 与 `/plate.html` 为 200、`/plate/` 为 404；而首页入口、canonical、文档全写了带斜杠的 `/plate/`。全站 App Router 页面实测都是无斜杠（`/archive` 200 / `/archive/` 404），因此统一改为 `/plate`，`pageMetadata({path:"/plate"})` 生成的 canonical 同步对齐。
+2. **斜轴等于没画**。`plate.css` 写了 `.plate-axis { stroke: fg 55% }`，但同组的 `.plate-grid line`（特异性 0,2,1）会把带 class 的 `.plate-rule` / `.plate-axis` 一并命中，压过两条 0,2,0 的规则；线上 computed stroke 实测只有 `0.07`。把网格规则收窄为 `.plate-grid line:not([class])` 后，构造网格 7% / 刻度 42% / 基准轴 55% 三层才真正分开，对角线母题从「只有网格」变成有结构轴。
 
-- 沙箱删除垫片把 Next 的 `fs.rm(out)` 转成回收站操作，`genie-trash` 超时 / `SAFE_DELETE_BULK_CONFIRM_REQUIRED`；
-- 关掉垫片则 `out/404.html` 触发 EPERM；
-- 清理 `.next` 后 `next/font/google` 缓存丢失，而本机 Clash 代理未启动、`fonts.gstatic.com` 直连超时，字体拉不回来。
+两处分别由 `dd62123`、`dc10ae1` 单独提交，CI 干净构建均 build + deploy success。教训：CSS 写了不等于生效，特异性必须用线上 computed style 复核。
 
-因此**最终完整导出交由 CI 的干净 checkout 验证**（那也是正式的构建环境）。本地已验证：TypeScript / lint / 293 页静态导出 / 三视图截图 / 双语 / 移动端 / 旧主题无回归。
+### 12.6 本地构建环境限制（诚实记录）
 
-### 12.6 截图附件
+最终几轮本地连续构建失败，原因与代码无关：safe-delete 垫片把 Next 的 `fs.rm(out)` 转成回收站操作并超时；关掉垫片则 `out/404.html` 触发 EPERM；清理 `.next` 后 `next/font/google` 缓存丢失，本机代理未启动、`fonts.gstatic.com` 直连超时。因此完整导出与终版验收全部交给 CI 的干净 checkout（也是正式构建环境）。本地已验证：TypeScript / `next lint` 零警告、293 页静态导出、三视图 / 双语 / 移动端 / 旧主题无回归。
 
-`plate-index-desktop.webp`、`plate-ledger-desktop.webp`、`plate-spread-desktop.webp`、`plate-index-en.webp`、`plate-index-mobile.webp`、`plate-spread-mobile.webp`。这些是 Phase 1 首版原型截图；其后两处修正（标签避让、BASE LINE 标签位置）已在代码中，最终以线上 `/plate` 为准。
+### 12.7 截图附件
 
-### 12.7 下一步
+`plate-index-desktop.webp`、`plate-ledger-desktop.webp`、`plate-spread-desktop.webp`、`plate-index-en.webp`、`plate-index-mobile.webp`、`plate-spread-mobile.webp`、`plate-home-after.webp`，以及 Phase 0 现状基准 `current-archive-desktop.webp` / `current-herbarium-desktop.webp` / `current-archive-mobile.webp`。**PLATE 系列是线上终版实拍**，已包含标签避让、BASE LINE 标签移位、入口 URL、斜轴特异性四处修正；`plate-probe.json` 为同轮 DOM 实测原始输出。
+
+### 12.8 下一步
 
 1. 若要把 PLATE 提升为正式栏目：去掉 `noindex`、进 sitemap、把入口从 10px 提为正常链接。
 2. 若要生图：按 `IMAGE-BRIEF.md` 统一生成，回填路径。

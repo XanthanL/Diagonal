@@ -1,4 +1,6 @@
 {
+  "online": true,
+  "url": "https://www.diagonal-art.com/plate",
   "index": {
     "view": "index",
     "dots": 19,
@@ -66,14 +68,20 @@
     "horizontalOverflow": 0,
     "plateOverflow": 0
   },
-  "legacyDiff": {
-    "method": "Phase 0 原始 PNG 基准 vs 全新隔离 browser context 的干净首访（zh / archive）",
-    "sameSize": true,
-    "significantPixels": 1810,
-    "shareOfViewport": "0.14%",
-    "bbox": { "minX": 13, "minY": 18, "maxX": 1303, "maxY": 883 },
-    "verdict": "无版面位移；差异为左下角新增的 10px PLATE 0 入口 + 字体渲染抖动",
-    "invalidRunNote": "早期脚本在同 origin 下带着 EN 状态抓首页，得到 51012 像素的假回归；已改用隔离上下文修正"
+  "homeLang": {
+    "lang": "zh-CN",
+    "theme": "archive",
+    "text": "对角线计划，缘起从东北到西南的身体游走，游走构成"
   },
-  "homeLang": { "lang": "zh-CN", "theme": "archive" }
+  "legacyDiff": {
+    "sameSize": true,
+    "significantPixels": 118,
+    "bbox": {
+      "minX": 13,
+      "minY": 876,
+      "maxX": 75,
+      "maxY": 883
+    },
+    "note": "线上终版首页 vs Phase 0 基准；唯一预期差异：左下角 10px PLATE 0 入口链接"
+  }
 }
