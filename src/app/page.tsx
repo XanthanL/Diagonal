@@ -199,15 +199,8 @@ export default function Home() {
       title: t(lang, "vacuumSaltTitle"),
       desc: t(lang, "vacuumSaltDesc"),
     },
-    {
-      // 目录形式而非 index.html：与 index.html 里的 og:url 保持同一个 canonical，
-      // 分享出去不会同一页面两个地址
-      href: "/salt-plant-3d/",
-      code: t(lang, "labSaltPlantLabel"),
-      title: t(lang, "labSaltPlantTitle"),
-      desc: t(lang, "labSaltPlantDesc"),
-      status: t(lang, "labWip"),
-    },
+    // salt-plant-3d 自 2026-12-02 起不在首页展示。子站本体、subsites.json 与
+    // sitemap 都保留，仍可从 URL 直达；恢复展示时把上面的 IndexRow 条目补回即可。
     // 虚拟衣架已于 2026-10-19 封存：布料版型与观感未达标，暂不上线。
     // 源码保留在仓库 apparel-rack/，恢复时把下面这段 + sitemap + 登记表三处补回即可。
     {

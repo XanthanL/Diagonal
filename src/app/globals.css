@@ -546,6 +546,13 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
   .pt-carriage {
     transition: none !important;
   }
+  /* 页间图板：reduced-motion 下 JS 直接跳转、不进 cover，这里再兜一层 */
+  .pt-impression,
+  .pt-impression-numeral,
+  .pt-impression-foot {
+    transition: none !important;
+  }
+  .pt-impression-cursor { animation: none !important; }
   /* 纸面不掠过：直接停在已揭幕的位置（承载层在视口外），连那 280ms 定格一并跳过 */
   .pt-intro .pt-carriage {
     animation: none;
@@ -608,10 +615,11 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
   animation: pageEnter 460ms var(--ease-out);
 }
 
-/* —— 页面切换：斜切纸面翻页 ——
-   一张比视口大一圈的暖纸面板斜切后左右掠过：先行发丝线跑在纸面前缘之前，
-   纸面紧随其后盖住旧页；路由在纸下切换；承载层保持同一方向继续右移揭开新页。
-   纸面与页面同色，转场读作「翻过一页纸」而非关灯——全程只动 transform。 */
+/* —— 转场容器 ——
+   两套动效共用这一层容器：首屏揭幕（.pt-intro + .pt-carriage）是斜切纸面右移
+   抬开，由 <head> 同步脚本与 CSS 动画独占；页间跳转（.pt-cover / .pt-reveal +
+   .pt-impression）是坐标图板沿 SW→NE 轴压入 / 退出，见下方 IMPRESSION 段。
+   动作不同但共用色板、字体与「只动 transform / opacity」的约束。 */
 .page-transition-overlay {
   position: fixed;
   inset: 0;
@@ -641,15 +649,128 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
   transform: translate3d(calc(-1 * var(--pt-travel)), 0, 0);
   will-change: transform;
 }
-/* 盖页：接近匀速扫入，让「一张纸掠过」读得出来 */
-.pt-cover .pt-carriage {
+/* ── 页间转场：IMPRESSION / 压印 ────────────────────────────────────
+   与 /plate 的 INDEX 同源：暖纸底、12 列基线网格、一条 -45deg 结构基准线、
+   元数据前置、极端字阶、暗朱仅作扫描刻痕。旧实现是「斜切纸面 + 投影 + 假
+   进度条」的拟物翻页；这里换成坐标图板，运动方向也从水平掠过改为沿
+   SW→NE 轴连续压入 / 退出（方向不回卷）。
+   ⚠ 首屏 intro 相位不渲染这一层，.pt-carriage 及其全部规则一行不动。 */
+.pt-impression {
+  /* 板与视口同大（外扩 1px 防缝隙）；起点在左下视口外、终点在右上视口外，
+     两端都不遮挡，中间态露出的是两个对角三角区。 */
+  position: absolute;
+  inset: -1px;
+  transform: translate3d(-110vw, 110vh, 0);
+  will-change: transform;
+}
+/* 盖页：从左下压入盖满。与 PageTransition 的 COVER_MS=460 严格对齐 */
+.pt-cover .pt-impression {
   transform: translate3d(0, 0, 0);
   transition: transform 460ms var(--ease-wipe);
 }
-/* 揭幕：同方向继续右移，方向全程连续、不回卷 */
-.pt-reveal .pt-carriage {
-  transform: translate3d(var(--pt-travel), 0, 0);
+/* 揭幕：沿同一方向继续移出右上。与 REVEAL_MS=600 严格对齐 */
+.pt-reveal .pt-impression {
+  transform: translate3d(110vw, -110vh, 0);
   transition: transform 600ms var(--ease-wipe);
+}
+
+/* 图板三层背景一次画完：对角基准线（55% 墨）、12 列基线、4 行时间尺。
+   全部静态 paint，不参与动画；基准线复用全站 .diagonal-line 的 135deg 写法。 */
+.pt-impression-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.5px),
+      color-mix(in srgb, var(--foreground) 55%, transparent) calc(50% - 0.5px),
+      color-mix(in srgb, var(--foreground) 55%, transparent) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 8.3333% 100%, 100% 25%;
+  background-repeat: no-repeat, repeat, repeat;
+}
+
+/* 扫描刻痕：唯一用暗朱的元素，匀速横扫，表示「仍在进行」而非假进度。
+   idle 时不跑动画，只有 cover / reveal 相位才动。 */
+.pt-impression-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--diagonal-red);
+  opacity: 0;
+  transform: translate3d(-2px, 0, 0);
+}
+.pt-cover .pt-impression-cursor,
+.pt-reveal .pt-impression-cursor {
+  opacity: 1;
+  animation: ptScan 1400ms linear infinite;
+}
+@keyframes ptScan {
+  from { transform: translate3d(-2px, 0, 0); }
+  to { transform: translate3d(100vw, 0, 0); }
+}
+
+/* 元数据：巨型编号在左上，真实路径与状态在左下。盖满才淡入、揭幕先淡掉，
+   免得随板飘过新页。只动 opacity。 */
+.pt-impression-numeral,
+.pt-impression-foot {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+.pt-impression-numeral {
+  top: 7vh;
+  left: 6vw;
+  font-family: var(--font-mono);
+  font-size: clamp(88px, 13vw, 196px);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: var(--foreground);
+}
+.pt-impression-foot {
+  bottom: 8vh;
+  left: 6vw;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+}
+.pt-impression-path {
+  max-width: 62vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pt-impression-state {
+  padding-left: 18px;
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  white-space: nowrap;
+}
+.pt-cover .pt-impression-numeral,
+.pt-cover .pt-impression-foot {
+  opacity: 1;
+  transition-delay: 200ms;
+}
+.pt-reveal .pt-impression-numeral,
+.pt-reveal .pt-impression-foot {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+@media (max-width: 640px) {
+  .pt-impression-numeral { font-size: clamp(64px, 22vw, 112px); }
+  .pt-impression-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pt-impression-state { padding-left: 0; border-left: 0; }
 }
 /* 首次进入：SSR 首帧即「已被纸面盖满」，纸面随后自行右移揭幕。
    ⚠️ 揭幕这件事仍由 CSS 独占，JS 只负责事后摘 class —— 且必须直接落到 idle，
@@ -747,7 +868,6 @@ html[data-intro-ready="1"] #main-content[data-nav="intro"] .home-page > section:
   opacity: 0;
   transition: opacity 180ms var(--ease-out);
 }
-.pt-cover .pt-mark,
 .pt-intro .pt-mark {
   opacity: 1;
   transition-delay: 240ms;
@@ -789,8 +909,8 @@ html[data-intro-ready="1"] #main-content[data-nav="intro"] .home-page > section:
 
 /* 首屏揭幕要在纸面下盖住整段图片加载（约 2s），10px / 45% 墨的字标与指示
    在手机上几乎看不见，整屏会读成一张空白纸 —— 正是「看着白屏加载」的观感。
-   只把 intro 相位的尺度与对比度抬一档并水平居中；cover / reveal（站内翻页）
-   仍在原来的偏左位置随纸横穿，一行不动。
+   只把 intro 相位的尺度与对比度抬一档并水平居中。站内翻页已改用
+   .pt-impression 坐标图板，不再渲染这套字标 / 进度指示。
    ⚠ .pt-sheet 有 skewX(-12deg)：字标放在纸面竖直中心，该处 skew 位移恒为 0，
      但字形本身会跟着倾斜，所以子层要反向 skewX(12deg) 抵消。 */
 .pt-intro .pt-mark {

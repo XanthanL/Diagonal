@@ -7,9 +7,9 @@ import { INTRO_MAX_MS } from "@/lib/introAssets";
 
 type TransitionPhase = "idle" | "intro" | "cover" | "reveal";
 
-const COVER_MS = 460; // 斜切纸面自左侧掠入盖满：与 CSS 的 .pt-cover 时长严格对齐
-const HOLD_MS = 140; // 盖满后的短促定格，让纸面上的字标有一拍可读
-const REVEAL_MS = 600; // 同一方向继续右移揭开新页
+const COVER_MS = 460; // 图板沿 SW→NE 轴压入盖满：与 CSS 的 .pt-cover 时长严格对齐
+const HOLD_MS = 140; // 盖满后的短促定格，让图板上的编号与路径有一拍可读
+const REVEAL_MS = 600; // 沿同一方向继续移出右上，揭开新页
 // 首屏纸面的完整生命周期（280ms 定格 + 600ms 右移）由 globals.css 的 .pt-intro 独占，
 // JS 只负责事后摘 class；两侧时长必须保持对齐。
 const LOAD_TIMEOUT_MS = 2600; // 路由迟迟不提交时的强制揭幕上限
@@ -29,20 +29,28 @@ function isAssetLink(pathname: string) {
 }
 
 /**
- * 斜切纸面翻页转场（不依赖 View Transitions API，保证 Chrome/Safari/Firefox 手感一致）：
- * 1. 点击站内链接 → 一根斜切发丝线先行掠过屏幕，紧随其后的暖纸面板物理性地盖住旧页；
- * 2. 路由在纸面下完成切换，盖满后定格一拍，让纸面上的字标被读到；
- * 3. 承载层保持同一方向继续右移，纸面滑出视口揭开新页，新页同时上浮入场。
- * 全程只动 transform，方向连续、无回弹；纸面比页面深一档，读作「翻过一页纸」而非关灯。
+ * 页间转场（不依赖 View Transitions API，保证 Chrome/Safari/Firefox 手感一致）：
+ * 1. 点击站内链接 → 一块坐标图板沿 SW→NE 基准轴压入盖住旧页：12 列基线网格、
+ *    一条 -45deg 结构基准线、一枚暗朱扫描刻痕；
+ * 2. 路由在板下完成切换，盖满后定格一拍，让巨型编号与真实目标路径被读到；
+ * 3. 板沿同一方向继续移出右上，揭开新页，新页同时上浮入场。
+ * 全程只动 transform / opacity，方向连续、无回弹。视觉语言与 /plate 的 INDEX 同源：
+ * 元数据前置、正交网格、零拟物装饰。
+ *
+ * ⚠ 首屏揭幕（intro 相位）是另一套：由 <head> 同步脚本 + CSS 动画独占，关联 hold /
+ *    白屏修复 / getAnimations()。这里刻意一行不动、也不渲染新 DOM —— 语义上首屏是
+ *    「揭幕」，页间是「压印」，动作不同但共用色板与字体。
  *
  * 独立子项目先播放盖幕动画，再整页跳转（phase 停在 cover）；
- * 从子项目返回时若命中 bfcache（pageshow.persisted），重放揭幕防止纸面卡屏。
+ * 从子项目返回时若命中 bfcache（pageshow.persisted），重放揭幕防止图板卡屏。
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { lang } = useI18n();
   const [phase, setPhase] = useState<TransitionPhase>("intro");
+  // 盖满时显示的真实目标路径。元数据前置，不编造进度或序号。
+  const [targetPath, setTargetPath] = useState("");
   const phaseRef = useRef<TransitionPhase>("idle");
   phaseRef.current = phase;
   const pendingHref = useRef<string | null>(null);
@@ -187,6 +195,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       pendingHref.current = href;
       pendingExternal.current = subproject;
       pendingRoute.current = subproject ? null : `${url.pathname}${url.search}`;
+      setTargetPath(url.pathname + url.search);
       setPhase("cover");
     },
     [router]
@@ -239,7 +248,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {/* 斜切纸面：idle 时整块停在视口左侧外，不拦截任何交互 */}
+      {/* 首屏揭幕纸面：只在 intro 相位渲染；页间跳转走下方 .pt-impression */}
       <div
         ref={overlayRef}
         aria-hidden="true"
@@ -253,6 +262,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
                 : ""
         }`}
       >
+        {phase === "intro" && (
         <div className="pt-carriage">
           <div className="pt-sheet">
             <span className="pt-mark">
@@ -270,6 +280,21 @@ export function PageTransition({ children }: { children: ReactNode }) {
           <div className="pt-rule" />
           <div className="pt-rule pt-rule-lead" />
         </div>
+        )}
+        {phase !== "intro" && (
+          <div className="pt-impression">
+            <div className="pt-impression-sheet">
+              <div className="pt-impression-cursor" />
+            </div>
+            <span className="pt-impression-numeral">000</span>
+            <div className="pt-impression-foot">
+              <span className="pt-impression-path">{targetPath || "/"}</span>
+              <span className="pt-impression-state">
+                {lang === "zh" ? "载入" : "LOADING"}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

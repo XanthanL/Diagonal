@@ -273,3 +273,13 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 1. 若要把 PLATE 提升为正式栏目：去掉 `noindex`、进 sitemap、把入口从 10px 提为正常链接。
 2. 若要生图：按 `IMAGE-BRIEF.md` 统一生成，回填路径。
 3. 若要接 atlas：需先给 atlas 补经纬度与精确时间戳，否则不进坐标板（不伪造）。
+
+### 12.9 首页入口调整与页间转场换语言（同日追加）
+
+首页 Lab 的 `salt-plant-3d` 卡片撤下；子站本体、`subsites.json`、sitemap 全部保留，仍可从 URL 直达，`labIntro` 与中英翻译键同步去掉天车表述。
+
+点击站内链接后的加载幕从「斜切暖纸 + 假进度条 + 加载中」重做为 **IMPRESSION / 压印**：一块与 `/plate` INDEX 同源的坐标图板沿 SW→NE 轴压入 / 退出 —— 12 列基线网格、一条 -45deg 结构基准线、暗朱扫描刻痕、巨型编号 `000` 与**真实目标路径**前置。只动 `transform` / `opacity`，沿用原相位机（460 / 140 / 600ms）与 bfcache、2.6s 兜底，未改路由逻辑。
+
+**首屏揭幕刻意不动**：它由 `<head>` 同步脚本 + CSS 动画独占，关联 hold 与白屏修复。语义上首屏是「揭幕」、页间是「压印」，动作不同但共用暖纸 / 墨 / 暗朱与字体栈。reduced-motion 下 JS 直接跳转、不进 cover，CSS 另有一层兜底。
+
+实测（dev server，1440×900 与 390×844）：60ms 板在左下视口外、240ms 斜基准线先行扫入、480ms 盖满且元数据淡入、路由提交后 reveal 揭开、1700ms 回 idle 无残留；移动端零横向溢出、`000` 85.8px、元数据纵向两行；reduced-motion 直接落地 `/atlas`，overlay 保持 idle；首页无残留幕布。本地静态导出受字体网络阻断，最终以 CI 干净 checkout 与线上复核为准。
