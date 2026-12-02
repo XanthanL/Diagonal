@@ -1,6 +1,6 @@
 # PLATE 0 · 当代先锋艺术风格层
 
-**美学调查 + 架构重设 + Phase 1 原型** · 2026-12-02 · 状态：**Phase 1 已落地**（`/plate/`），旧两套主题零改动
+**美学调查 + 架构重设 + Phase 1 原型** · 2026-12-02 · 状态：**Phase 1 已落地**（`/plate`），旧两套主题零改动
 
 > 上半部分是 Phase 0 的调查与提案；**第 12 节起记录实际落地与对提案的修正**。凡两者不一致，以实现为准。
 
@@ -92,7 +92,7 @@
 
 ### 5.1 IA：从「一条滚动线」到「三种投影」
 
-`/plate/` 一个入口，同一份 `archiveData` 三种视图，**切视图不换数据**：
+`/plate` 一个入口，同一份 `archiveData` 三种视图，**切视图不换数据**：
 
 | 视图 | 内容 | 形态 |
 |---|---|---|
@@ -167,7 +167,7 @@ docs/atelier/*                调查、规格、生图清单、实测截图与�
 
 **唯一例外**：`src/app/page.tsx` 末尾新增一枚 `fixed` 的 10px `PLATE 0 ↗` 文字入口。它不进文档流、不改首页高度、不触碰任何既有元素；这是测试期站内唯一可见入口，也是推荐项 1 的落地。因此第 11 节验收里的「page.tsx diff 为空」修订为「page.tsx 仅新增这一枚链接」。
 
-**开关**：URL 直达 `/plate/`，不上 sitemap、不进导航菜单；新层用独立键 `diagonal:plate-view` 记视图，不碰 `diagonal:theme`，不新增第三个 `data-theme` 值。SPREAD 的当前板写进 URL hash `#p=<id>`，不建独立路由。
+**开关**：URL 直达 `/plate`，不上 sitemap、不进导航菜单；新层用独立键 `diagonal:plate-view` 记视图，不碰 `diagonal:theme`，不新增第三个 `data-theme` 值。SPREAD 的当前板写进 URL hash `#p=<id>`，不建独立路由。
 
 **撤销**：删 `src/app/plate/`、`src/components/plate/`、`src/lib/plate.ts` 与首页那枚 `<a>`，四处即可。
 
@@ -203,7 +203,7 @@ docs/atelier/*                调查、规格、生图清单、实测截图与�
 ## 11. 分阶段
 
 - **Phase 0（已完成）**：调查 + 规格 + 生图清单，未改代码。
-- **Phase 1（本次，已完成）**：`/plate/` 的 INDEX + LEDGER + SPREAD 三视图、双语、移动端降级、首页极小入口。
+- **Phase 1（本次，已完成）**：`/plate` 的 INDEX + LEDGER + SPREAD 三视图、双语、移动端降级、首页极小入口。
 - **Phase 2（未做）**：长文纳入图版、`/plate/[id]` 独立路由、atlas 数据接入、生图清单回填。
 - **Phase 3（未做）**：若要把新架构提升为全站默认 —— 那属于「改动已有风格」，另开一轮。
 
@@ -234,7 +234,7 @@ Phase 0 写「按 `location.code` 粗分」。落地前把两份台账全量统�
 
 ### 12.3 零侵入是怎么做到的
 
-root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`DropletLens`、`SiteThemeBackdrop`、`SiteFooter` 挂在**所有**页面上，嵌套 layout 摘不掉，而本任务不许改任何现有文件。解法是让 `.plate-root` 自己成为 `position:fixed; inset:0; z-index:100; overflow-y:auto` 的全屏滚动容器，直接盖住宿主全部固定层；`plate.css` 只在 `/plate/` 被加载，因此旧页面永远读不到其中任何规则。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow:hidden }`，用于消掉底下那条多余滚动条，条件化且仅本页存在。
+root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`DropletLens`、`SiteThemeBackdrop`、`SiteFooter` 挂在**所有**页面上，嵌套 layout 摘不掉，而本任务不许改任何现有文件。解法是让 `.plate-root` 自己成为 `position:fixed; inset:0; z-index:100; overflow-y:auto` 的全屏滚动容器，直接盖住宿主全部固定层；`plate.css` 只在 `/plate` 被加载，因此旧页面永远读不到其中任何规则。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow:hidden }`，用于消掉底下那条多余滚动条，条件化且仅本页存在。
 
 ### 12.4 验收结果（`plate-probe.json` 为原始输出）
 
@@ -261,7 +261,7 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 
 ### 12.6 截图附件
 
-`plate-index-desktop.webp`、`plate-ledger-desktop.webp`、`plate-spread-desktop.webp`、`plate-index-en.webp`、`plate-index-mobile.webp`、`plate-spread-mobile.webp`。这些是 Phase 1 首版原型截图；其后两处修正（标签避让、BASE LINE 标签位置）已在代码中，最终以线上 `/plate/` 为准。
+`plate-index-desktop.webp`、`plate-ledger-desktop.webp`、`plate-spread-desktop.webp`、`plate-index-en.webp`、`plate-index-mobile.webp`、`plate-spread-mobile.webp`。这些是 Phase 1 首版原型截图；其后两处修正（标签避让、BASE LINE 标签位置）已在代码中，最终以线上 `/plate` 为准。
 
 ### 12.7 下一步
 

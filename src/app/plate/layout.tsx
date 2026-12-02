@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/metadata";
  */
 export const metadata: Metadata = {
   ...pageMetadata({
-    path: "/plate/",
+    path: "/plate",
     title: "PLATE 0 · 图版零号 | DIAGONAL",
     description:
       "对角线计划归档记录的三种投影：坐标板、台账、图版。同一份 266 条记录，按真实经纬度与发布时间落点。",

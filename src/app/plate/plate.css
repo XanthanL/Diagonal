@@ -6,7 +6,7 @@
  * GlobalNav / SiteFooter / PageTransition / DropletLens 无法由嵌套 layout 摘掉，
  * 而本任务不许改动任何现有文件。.plate-root 本身是 z-index:100 的 fixed 全屏容器，
  * 直接盖住宿主全部固定层（最高 90）；这条 body 复位只是消掉底下那条多余滚动条。
- * 该文件只在 /plate/ 页面被加载，因此旧两套主题永远读不到这里的任何规则。
+ * 该文件只在 /plate 页面被加载，因此旧两套主题永远读不到这里的任何规则。
  *
  * 数值逐条来自 docs/atelier/MASTER.md（archival-index 签名）。
  * 字体走宿主 next/font 注入的 CSS 变量，不新增字体下载；色板走宿主令牌，不新增色相。

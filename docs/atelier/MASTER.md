@@ -110,7 +110,7 @@ Y = `bottom - ((epoch - minEpoch) / span) * (bottom - top)`。
 
 ## 作用域（唯一例外已记录）
 
-所有规则以 `.plate-root` 为前缀。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow: hidden; height: 100% }`，只用于消掉宿主那条多余滚动条；`plate.css` 只在 `/plate/` 加载，旧页面读不到。`.plate-root` 自身是 `z-index:100` 的 fixed 全屏滚动容器，盖住宿主 `GlobalNav`(80) / `PageTransition`(90) / `DropletLens` / `SiteThemeBackdrop` / `SiteFooter`，因此无需改动 root layout。
+所有规则以 `.plate-root` 为前缀。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow: hidden; height: 100% }`，只用于消掉宿主那条多余滚动条；`plate.css` 只在 `/plate` 加载，旧页面读不到。`.plate-root` 自身是 `z-index:100` 的 fixed 全屏滚动容器，盖住宿主 `GlobalNav`(80) / `PageTransition`(90) / `DropletLens` / `SiteThemeBackdrop` / `SiteFooter`，因此无需改动 root layout。
 
 ## never（可检查）
 

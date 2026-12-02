@@ -457,7 +457,7 @@ export default function Home() {
       {/* PLATE 0 实验层入口：测试期唯一的站内入口。fixed + 极小字，
           不进文档流、不改首页高度、不触碰任何既有元素；删掉这一块即可撤销。 */}
       <a
-        href="/plate/"
+        href="/plate"
         className="fixed bottom-3 left-3 z-[60] hidden md:inline archive-text text-[10px] tracking-widest opacity-30 transition-opacity duration-200 hover:opacity-70"
       >
         PLATE 0 ↗
