@@ -35,3 +35,49 @@ export function landDots(): [number, number][] {
   cache = out;
   return out;
 }
+
+let maskCache: Uint8Array | null = null;
+
+/** 同一份位图按格展开成 0/1 查找表，供逐像素反投影查询。 */
+function landMask(): Uint8Array {
+  if (maskCache) return maskCache;
+  const raw = atob(LAND_MASK_B64);
+  const m = new Uint8Array(LAND_W * LAND_H);
+  for (let k = 0; k < m.length; k++) m[k] = (raw.charCodeAt(k >> 3) >> (k & 7)) & 1;
+  maskCache = m;
+  return m;
+}
+
+/**
+ * 0..1 的平滑海陆值。四邻域平均把 2° 硬格边软化成柔和陆缘，
+ * 仅用于光照底图着色，不是精确海岸线（精确轮廓另有省界数据）。
+ */
+export function landAt(lon: number, lat: number): number {
+  const m = landMask();
+  const fx = (lon + 179) / 2;
+  const fy = (lat + 89) / 2;
+  const i0 = Math.floor(fx);
+  const j0 = Math.floor(fy);
+  let sum = 0;
+  for (let dj = 0; dj < 2; dj++) {
+    const j = clamp(j0 + dj, 0, LAND_H - 1);
+    for (let di = 0; di < 2; di++) {
+      sum += m[j * LAND_W + clamp(i0 + di, 0, LAND_W - 1)];
+    }
+  }
+  return sum / 4;
+}
+
+/**
+ * 连续确定性「高度场」，只用来给地表算法线扰动产生浮雕明暗。
+ * ⚠ 不是真实地形、不是高程数据；同一经纬度永远同一个值，不含随机数。
+ */
+export function reliefAt(lon: number, lat: number): number {
+  return (
+    Math.sin(lon * 0.29 + lat * 0.17) * Math.cos(lat * 0.21 - lon * 0.11) * 0.6 +
+    Math.sin(lon * 0.77 - lat * 0.53) * 0.26 +
+    Math.cos(lon * 1.31 + lat * 0.89) * 0.14
+  );
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

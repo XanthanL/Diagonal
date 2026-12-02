@@ -1,0 +1,429 @@
+{
+  "base": "http://127.0.0.1:3113",
+  "errors": [],
+  "checks": [
+    {
+      "name": "缩放控件已挂载",
+      "pass": true,
+      "detail": {
+        "zoomRow": true,
+        "value": "×2.3",
+        "number": 2.3,
+        "autoOn": true,
+        "autoLabel": "自动取景",
+        "zoomLabel": "缩放",
+        "rangeValue": 2.3,
+        "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+        "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+        "corner": 21.41,
+        "warm": 3090,
+        "coolLine": 8559,
+        "lumCenter": 53.46,
+        "lumEdge": 24.84,
+        "lumStd": 29.85,
+        "canvas": {
+          "w": 783,
+          "h": 489
+        },
+        "overflow": 0,
+        "lang": "EN",
+        "view": "orbit"
+      }
+    },
+    {
+      "name": "默认自动取景开启且推近到中国局部",
+      "pass": true,
+      "detail": 2.3
+    },
+    {
+      "name": "桌面零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "头部说明改为程序化光照，不再写点阵",
+      "pass": true,
+      "detail": "程序化光照示意 · 省界为简化线，非标准地图"
+    },
+    {
+      "name": "省界与灯点图例已标注",
+      "pass": true,
+      "detail": "暖光为地理参照城市 · 环形标记为档案定点"
+    },
+    {
+      "name": "灯点稀疏（暖色像素远低于密集点阵）",
+      "pass": true,
+      "detail": 3090
+    },
+    {
+      "name": "省界结构线可见（冷白细线像素）",
+      "pass": true,
+      "detail": 8559
+    },
+    {
+      "name": "球罩有明暗梯度：中心明显亮于边角",
+      "pass": true,
+      "detail": {
+        "center": 53.46,
+        "edge": 24.84
+      }
+    },
+    {
+      "name": "地表有浮雕明暗起伏（中心区域标准差）",
+      "pass": true,
+      "detail": 29.85
+    },
+    {
+      "name": "滑块可锁定 1× 且 AUTO 关闭",
+      "pass": true,
+      "detail": {
+        "zoomRow": true,
+        "value": "×1.0",
+        "number": 1,
+        "autoOn": false,
+        "autoLabel": "自动取景",
+        "zoomLabel": "缩放",
+        "rangeValue": 1,
+        "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+        "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+        "corner": 4.34,
+        "warm": 2781,
+        "coolLine": 5552,
+        "lumCenter": 54.28,
+        "lumEdge": 4.9,
+        "lumStd": 36.56,
+        "canvas": {
+          "w": 783,
+          "h": 489
+        },
+        "overflow": 0,
+        "lang": "EN",
+        "view": "orbit"
+      }
+    },
+    {
+      "name": "1× 完整地球：左上角退回深空",
+      "pass": true,
+      "detail": {
+        "autoCorner": 21.41,
+        "globalCorner": 4.34
+      }
+    },
+    {
+      "name": "可推到 6×",
+      "pass": true,
+      "detail": 6
+    },
+    {
+      "name": "6× 灯点不加密（暖色像素未翻倍）",
+      "pass": true,
+      "detail": {
+        "autoWarm": 3090,
+        "maxWarm": 3710
+      }
+    },
+    {
+      "name": "6× 省界线仍在",
+      "pass": true,
+      "detail": 12909
+    },
+    {
+      "name": "6× 零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "AUTO 按钮复位",
+      "pass": true,
+      "detail": {
+        "zoomRow": true,
+        "value": "×2.3",
+        "number": 2.3,
+        "autoOn": true,
+        "autoLabel": "自动取景",
+        "zoomLabel": "缩放",
+        "rangeValue": 2.3,
+        "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+        "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+        "corner": 21.41,
+        "warm": 3101,
+        "coolLine": 8563,
+        "lumCenter": 53.35,
+        "lumEdge": 24.84,
+        "lumStd": 29.82,
+        "canvas": {
+          "w": 783,
+          "h": 489
+        },
+        "overflow": 0,
+        "lang": "EN",
+        "view": "orbit"
+      }
+    },
+    {
+      "name": "+ 按钮推近",
+      "pass": true,
+      "detail": {
+        "from": 2.3,
+        "to": 2.6
+      }
+    },
+    {
+      "name": "键盘 0 回到自动取景",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "英文文案",
+      "pass": true,
+      "detail": {
+        "zoomRow": true,
+        "value": "×2.3",
+        "number": 2.3,
+        "autoOn": true,
+        "autoLabel": "AUTO FIT",
+        "zoomLabel": "ZOOM",
+        "rangeValue": 2.3,
+        "mapNote": "Warm lamps mark reference cities · ringed marks are archive fixes",
+        "disclaimer": "Procedural shading · simplified province lines, not a standard map",
+        "corner": 21.41,
+        "warm": 3096,
+        "coolLine": 8563,
+        "lumCenter": 53.32,
+        "lumEdge": 24.84,
+        "lumStd": 29.61,
+        "canvas": {
+          "w": 783,
+          "h": 489
+        },
+        "overflow": 0,
+        "lang": "中",
+        "view": "orbit"
+      }
+    },
+    {
+      "name": "英文图例",
+      "pass": true,
+      "detail": "Warm lamps mark reference cities · ringed marks are archive fixes"
+    },
+    {
+      "name": "390px 自动倍率 > 1",
+      "pass": true,
+      "detail": 1.9
+    },
+    {
+      "name": "390px 零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "390px 省界与灯点都在",
+      "pass": true,
+      "detail": {
+        "cool": 3886,
+        "warm": 2502
+      }
+    },
+    {
+      "name": "390px 球罩明暗梯度",
+      "pass": true,
+      "detail": {
+        "center": 66.76,
+        "edge": 24.81
+      }
+    },
+    {
+      "name": "375px 自动倍率 > 1",
+      "pass": true,
+      "detail": 1.9
+    },
+    {
+      "name": "375px 零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "375px 省界与灯点都在",
+      "pass": true,
+      "detail": {
+        "cool": 3656,
+        "warm": 2528
+      }
+    },
+    {
+      "name": "375px 球罩明暗梯度",
+      "pass": true,
+      "detail": {
+        "center": 70.93,
+        "edge": 24.29
+      }
+    },
+    {
+      "name": "无 page error",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "fails": [],
+  "desktopAuto": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×2.3",
+      "number": 2.3,
+      "autoOn": true,
+      "autoLabel": "自动取景",
+      "zoomLabel": "缩放",
+      "rangeValue": 2.3,
+      "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+      "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+      "corner": 21.41,
+      "warm": 3090,
+      "coolLine": 8559,
+      "lumCenter": 53.46,
+      "lumEdge": 24.84,
+      "lumStd": 29.85,
+      "canvas": {
+        "w": 783,
+        "h": 489
+      },
+      "overflow": 0,
+      "lang": "EN",
+      "view": "orbit"
+    }
+  },
+  "zoom1": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×1.0",
+      "number": 1,
+      "autoOn": false,
+      "autoLabel": "自动取景",
+      "zoomLabel": "缩放",
+      "rangeValue": 1,
+      "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+      "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+      "corner": 4.34,
+      "warm": 2781,
+      "coolLine": 5552,
+      "lumCenter": 54.28,
+      "lumEdge": 4.9,
+      "lumStd": 36.56,
+      "canvas": {
+        "w": 783,
+        "h": 489
+      },
+      "overflow": 0,
+      "lang": "EN",
+      "view": "orbit"
+    }
+  },
+  "zoom6": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×6.0",
+      "number": 6,
+      "autoOn": false,
+      "autoLabel": "自动取景",
+      "zoomLabel": "缩放",
+      "rangeValue": 6,
+      "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+      "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+      "corner": 25.61,
+      "warm": 3710,
+      "coolLine": 12909,
+      "lumCenter": 40.15,
+      "lumEdge": 26.03,
+      "lumStd": 13.07,
+      "canvas": {
+        "w": 783,
+        "h": 489
+      },
+      "overflow": 0,
+      "lang": "EN",
+      "view": "orbit"
+    }
+  },
+  "en": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×2.3",
+      "number": 2.3,
+      "autoOn": true,
+      "autoLabel": "AUTO FIT",
+      "zoomLabel": "ZOOM",
+      "rangeValue": 2.3,
+      "mapNote": "Warm lamps mark reference cities · ringed marks are archive fixes",
+      "disclaimer": "Procedural shading · simplified province lines, not a standard map",
+      "corner": 21.41,
+      "warm": 3096,
+      "coolLine": 8563,
+      "lumCenter": 53.32,
+      "lumEdge": 24.84,
+      "lumStd": 29.61,
+      "canvas": {
+        "w": 783,
+        "h": 489
+      },
+      "overflow": 0,
+      "lang": "中",
+      "view": "orbit"
+    }
+  },
+  "mobile390": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×1.9",
+      "number": 1.9,
+      "autoOn": true,
+      "autoLabel": "自动取景",
+      "zoomLabel": "缩放",
+      "rangeValue": 1.9,
+      "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+      "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+      "corner": 22.18,
+      "warm": 2502,
+      "coolLine": 3886,
+      "lumCenter": 66.76,
+      "lumEdge": 24.81,
+      "lumStd": 35.3,
+      "canvas": {
+        "w": 358,
+        "h": 358
+      },
+      "overflow": 0,
+      "lang": "EN",
+      "view": "orbit"
+    }
+  },
+  "mobile375": {
+    "ui": {
+      "zoomRow": true,
+      "value": "×1.9",
+      "number": 1.9,
+      "autoOn": true,
+      "autoLabel": "自动取景",
+      "zoomLabel": "缩放",
+      "rangeValue": 1.9,
+      "mapNote": "暖光为地理参照城市 · 环形标记为档案定点",
+      "disclaimer": "程序化光照示意 · 省界为简化线，非标准地图",
+      "corner": 22.3,
+      "warm": 2528,
+      "coolLine": 3656,
+      "lumCenter": 70.93,
+      "lumEdge": 24.29,
+      "lumStd": 39.24,
+      "canvas": {
+        "w": 343,
+        "h": 343
+      },
+      "overflow": 0,
+      "lang": "EN",
+      "view": "orbit"
+    }
+  },
+  "summary": {
+    "total": 29,
+    "passed": 29,
+    "failed": 0
+  }
+}

@@ -906,6 +906,14 @@ html:has(.plate-root) > body {
 }
 .plate-root .plate-orbit-noplot { font-family: var(--font-mono); color: var(--fg); }
 
+.plate-root .plate-orbit-map-note {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: var(--lh-xs);
+  color: var(--muted);
+}
+
 .plate-root .plate-orbit-ruler-note {
   margin-top: var(--space-5);
   padding-top: var(--space-2);

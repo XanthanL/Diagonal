@@ -11,50 +11,210 @@ import {
   type PlateRecord,
 } from "@/lib/plate";
 import {
-  GLOBE,
   GRATICULE,
   HU_ARC,
   HU_GREAT_CIRCLE,
   ZOOM,
-  dotBrightness,
-  dotJitter,
   epochAt,
   fitZoom,
   legDuration,
   orthoUnit,
+  unproject,
   type GeoPoint,
   type OrbitLeg,
   type OrbitModel,
 } from "@/lib/plate-orbit";
-import { landDots } from "@/lib/plate-land";
+import { landAt, reliefAt } from "@/lib/plate-land";
+import {
+  REFERENCE_LIGHTS,
+  provinceOutline,
+  provinceSeams,
+} from "@/lib/plate-provinces";
 
 /**
  * ORBIT / 夜航 · 观测窗渲染器
  *
- * 静态层（暗场球体、大气辉光、经纬网、真实陆地点阵、胡焕庸线大圆弧、站点、
+ * 静态层（球面光照底图、省界示意线、少量地理参照灯点、胡焕庸线大圆弧、站点、
  * 时间刻度）只在挂载 / 尺寸变化时离屏画一次；动态层每个 rAF 只合成一张位图 +
  * 飞机、航迹拖尾、站点脉冲、时间游标。全站规则「只动 transform / opacity」针对
  * CSS UI；这里是绘图表面，等价于 3D 场景的 rAF，且提供暂停、键盘与 reduced-motion。
  *
- * ⚠ 灯光点阵来自 Natural Earth 真实陆地掩模的 2° 抽样，明暗是确定性哈希，
- *    不是卫星影像、不模拟人口；南极不画灯点。暗朱只在飞机与时间游标上出现。
+ * ⚠ 伪 3D 由逐像素球面反投影 + Lambert 光照 + 海陆色差 + 地形浮雕构成，
+ *    不是卫星影像、不是真实高程、不模拟人口灯光。海陆来自 Natural Earth
+ *    陆地掩模，起伏是确定性函数，同一经纬度永远同一明暗。
+ * ⚠ 省界是境内公开行政区划数据的示意性简化线，不是标准地图；
+ *    暖光只是地理参照城市，球面上真实的档案定点仍只有 3 处。
  */
 
 const MONO = "ui-monospace, SFMono-Regular, Consolas, monospace";
 /** 品牌暗朱 #B33A2A 在暗场上的同色相提亮，仅用于飞机 / 游标，面积极小。 */
 const ACCENT = "#C8503C";
 const DPR_CAP = 2;
-
-const LIGHT_PALETTE = [
-  "rgba(214,150,78,0.20)",
-  "rgba(226,164,88,0.30)",
-  "rgba(235,180,104,0.42)",
-  "rgba(242,198,128,0.55)",
-  "rgba(250,220,164,0.72)",
-  "rgba(255,240,206,0.88)",
-];
+/** 光照底图按半分辨率逐像素算，再由浏览器平滑放大到画布。 */
+const SHADE_SCALE = 2;
+/** 1× 时法线球与真实球半径的倍率：略外扩，球缘仍有曲率。 */
+const SPHERE_NORMAL_RATIO = 1.05;
+/** 局部视角时法线球半径相对画布对角线的比例，须 >= 0.5 才不截断四角。 */
+const SPHERE_NORMAL_DIAG = 0.58;
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
+
+/**
+ * 伪 3D 核心：把屏幕像素反投影回球面，取得法线与经纬度，逐像素算
+ * Lambert 漫反射、海陆色差、地形浮雕法线扰动、镜面高光、临边压暗与大气蓝。
+ * 静态层只算一次，半分辨率后放大，成本与一张位图相当。
+ */
+function drawSphereShading(ctx: CanvasRenderingContext2D, L: Layout) {
+  const { cx, cy, R, baseR, w, h } = L;
+  const sw = Math.max(1, Math.ceil(w / SHADE_SCALE));
+  const sh = Math.max(1, Math.ceil(h / SHADE_SCALE));
+  const shade = document.createElement("canvas");
+  shade.width = sw;
+  shade.height = sh;
+  const sctx = shade.getContext("2d");
+  if (!sctx) return;
+  const img = sctx.createImageData(sw, sh);
+  const d = img.data;
+
+  // 法线球必须覆盖整屏：局部视角下若半径小于画布，四角会被截断成一个
+  // 硬边圆斑（省界线还画在圆外），看着像平面地图上贴了个圆。1× 时则让
+  // 法线球贴着真实球半径，球缘与大气辉光自然接上。
+  const rv = Math.min(R * SPHERE_NORMAL_RATIO, Math.hypot(w, h) * SPHERE_NORMAL_DIAG);
+  // 光从左上前方来；视线固定为 (0, 0, 1)
+  const ln = Math.hypot(-0.46, 0.5, 0.73);
+  const Lx = -0.46 / ln;
+  const Ly = 0.5 / ln;
+  const Lz = 0.73 / ln;
+  const hn = Math.hypot(Lx, Ly, Lz + 1);
+  const Hx = Lx / hn;
+  const Hy = Ly / hn;
+  const Hz = (Lz + 1) / hn;
+  const EPS = 0.42;
+  const GAIN = 0.62;
+
+  for (let py = 0; py < sh; py++) {
+    const y = (py + 0.5) * SHADE_SCALE;
+    for (let px = 0; px < sw; px++) {
+      const x = (px + 0.5) * SHADE_SCALE;
+      const i = (py * sw + px) * 4;
+      // 视觉法线：屏幕 y 向下，法线 y 取反
+      const sx = (x - cx) / rv;
+      const sy = -(y - cy) / rv;
+      const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, sx * sx + sy * sy)));
+      // 真实投影反解经纬度：海陆与地形都贴在球面上，不是平面贴图
+      const ux = (x - cx) / R;
+      const uy = -(y - cy) / R;
+      const z2 = 1 - ux * ux - uy * uy;
+      // 球外是深空：贴着球缘给一圈淡蓝大气辉光，1× 全地球时轮廓才立得住。
+      // 推近后 R 远大于画布，这一支不会命中。
+      if (z2 <= 0) {
+        const dist = Math.hypot(x - cx, y - cy);
+        const glow = Math.max(0, 1 - (dist - R) / (baseR * 0.18));
+        d[i] = 3 + glow * 16;
+        d[i + 1] = 6 + glow * 34;
+        d[i + 2] = 10 + glow * 58;
+        d[i + 3] = 255;
+        continue;
+      }
+      let land = 0;
+      let gx = 0;
+      let gy = 0;
+      const g = unproject(ux, uy, Math.sqrt(z2));
+      land = landAt(g.lon, g.lat);
+      const h0 = reliefAt(g.lon, g.lat);
+      gx = (reliefAt(g.lon + EPS, g.lat) - h0) * GAIN * land;
+      gy = (reliefAt(g.lon, g.lat + EPS) - h0) * GAIN * land;
+      let Nx = sx - gx;
+      let Ny = sy - gy;
+      let Nz = nz;
+      const nn = Math.hypot(Nx, Ny, Nz) || 1;
+      Nx /= nn;
+      Ny /= nn;
+      Nz /= nn;
+      const diff = Math.max(0, Nx * Lx + Ny * Ly + Nz * Lz);
+      const spec =
+        Math.pow(Math.max(0, Nx * Hx + Ny * Hy + Nz * Hz), 30) * (1 - land) * 0.34;
+      // 底色必须留出足够的灰阶空间：Lambert 的明暗差在纯黑夜面上只有几个
+      // 灰阶，肉眼读不出体积。起伏直接参与亮度调制，形成贴合球面的浮雕。
+      const limb = Math.pow(Math.max(0, nz), 1.1);
+      const lum = (0.3 + diff * 0.86) * (0.28 + 0.72 * limb) * (1 + h0 * 0.22);
+      const air = Math.pow(1 - nz, 2.2) * 0.62;
+      d[i] = (18 + land * 12) * lum + spec * 210 + air * 26;
+      d[i + 1] = (28 + land * 10) * lum + spec * 225 + air * 54;
+      d[i + 2] = (40 + land * 6) * lum + spec * 240 + air * 88;
+      d[i + 3] = 255;
+    }
+  }
+  sctx.putImageData(img, 0, 0);
+  ctx.drawImage(shade, 0, 0, L.w, L.h);
+}
+
+/** 一串经纬度折线投到球面；按链的平均 z 让近处线粗亮、远处细淡。 */
+function traceChains(
+  ctx: CanvasRenderingContext2D,
+  chains: [number, number][][],
+  L: Layout,
+  baseA: number,
+  gainA: number,
+  width: number,
+) {
+  for (const chain of chains) {
+    if (chain.length < 2) continue;
+    let sumZ = 0;
+    let drawn = 0;
+    let pen = false;
+    ctx.beginPath();
+    for (const [lon, lat] of chain) {
+      const q = P({ lon, lat }, L);
+      if (
+        !q.ok ||
+        q.x < -30 || q.x > L.w + 30 ||
+        q.y < -30 || q.y > L.rulerY + 10
+      ) {
+        pen = false;
+        continue;
+      }
+      if (!pen) {
+        ctx.moveTo(q.x, q.y);
+        pen = true;
+      } else {
+        ctx.lineTo(q.x, q.y);
+      }
+      sumZ += q.z;
+      drawn++;
+    }
+    if (!drawn) continue;
+    const z = sumZ / drawn;
+    ctx.strokeStyle = `rgba(188,206,216,${(baseA + gainA * z).toFixed(3)})`;
+    ctx.lineWidth = width * (0.62 + 0.38 * z);
+    ctx.stroke();
+  }
+}
+
+/** 单个城市灯：柔光晕 + 亮核。数量固定，不随倍率加密。 */
+function drawLamp(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  strength: number,
+) {
+  const r = radius * (0.72 + 0.28 * z);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(255,238,202,${(0.7 * strength).toFixed(3)})`);
+  g.addColorStop(0.18, `rgba(246,198,128,${(0.32 * strength).toFixed(3)})`);
+  g.addColorStop(0.55, `rgba(226,152,82,${(0.09 * strength).toFixed(3)})`);
+  g.addColorStop(1, "rgba(226,152,82,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `rgba(255,246,224,${(0.94 * strength).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 interface Layout {
   w: number;
@@ -199,95 +359,53 @@ function drawStatic(
   // 用完整地球的 baseR 判定，否则一推近 compact 就会误变成桌面尺寸。
   const compact = L.baseR < 165;
 
-  ctx.fillStyle = "#080A0C";
-  ctx.fillRect(0, 0, L.w, L.h);
+  // 1) 伪 3D 球面底图：逐像素反投影 + Lambert 光照 + 海陆浮雕，直接铺满画布
+  drawSphereShading(ctx, L);
 
-  const vignette = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(L.w, L.h) * 0.78);
-  vignette.addColorStop(0, "rgba(22,30,38,0.55)");
-  vignette.addColorStop(1, "rgba(0,0,0,0)");
+  // 2) 视场暗角：广角镜头边缘压暗，让球罩的体积感落到肉眼可见的程度
+  const vignette = ctx.createRadialGradient(
+    cx,
+    cy,
+    Math.min(L.w, L.h) * 0.16,
+    cx,
+    cy,
+    Math.max(L.w, L.h) * 0.74,
+  );
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.48)");
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, L.w, L.h);
 
-  const halo = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.2);
-  halo.addColorStop(0, "rgba(96,140,172,0)");
-  halo.addColorStop(0.52, "rgba(96,140,172,0.13)");
-  halo.addColorStop(1, "rgba(96,140,172,0)");
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 1.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  const sphere = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.3, R * 0.05, cx, cy, R);
-  sphere.addColorStop(0, "#151D24");
-  sphere.addColorStop(0.65, "#0D1319");
-  sphere.addColorStop(1, "#05080B");
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = sphere;
-  ctx.fill();
-
+  // 3) 球缘内：构造线、行政区示意线、稀疏灯点
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.clip();
 
-  // 晨昏线：一侧微亮、一侧压暗，给平面圆盘一个球体的体积感
-  const terminator = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  terminator.addColorStop(0, "rgba(120,160,190,0.10)");
-  terminator.addColorStop(0.45, "rgba(0,0,0,0)");
-  terminator.addColorStop(1, "rgba(0,0,0,0.42)");
-  ctx.fillStyle = terminator;
-  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-
-  // 经纬网：构造线，只画可见半球
-  ctx.strokeStyle = "rgba(150,185,205,0.085)";
+  // 经纬网：正交投影下的弧线是「这是一块球面」最直接的线索，留得比省界淡，
+  // 但不能淡到看不见；否则省界线会被读成一张平面地图。
+  ctx.strokeStyle = "rgba(150,185,205,0.10)";
   ctx.lineWidth = 0.7;
   for (const line of GRATICULE) {
     traceArc(ctx, line, L);
     ctx.stroke();
   }
 
-  // 灯光点阵：真实陆地掩模的 2° 抽样，按确定性哈希分 6 档亮度，临边压暗。
-  // 推近后一个 2° 格在屏幕上会撑成一块，子点要按「面积」补（zoom²）而不是按
-  // 线性倍率，否则 6× 就散成星空。子点的抖动 / 明暗 / 抽稀全部来自 (格, salt)
-  // 的确定性哈希，不含每帧随机数。
-  const buckets: number[][] = Array.from({ length: 6 }, () => []);
-  const subDots = Math.max(1, Math.min(24, Math.round(L.zoom * L.zoom * 0.95)));
-  const dotScale = Math.min(1.7, 0.9 + L.zoom * 0.11);
-  const padPx = R * 0.07;
-  for (const [lon, lat] of landDots()) {
-    if (lat < GLOBE.lightLatMin || lat > GLOBE.lightLatMax) continue;
-    // 整格粗筛：格心投影在画面外就跳过整格，高倍率下不必为画外的格算子点
-    const g = orthoUnit(lon, lat);
-    if (!g.visible) continue;
-    const gx = cx + g.x * R;
-    const gy = cy - g.y * R;
-    if (gx < -padPx || gx > L.w + padPx || gy < -padPx || gy > L.rulerY + padPx) continue;
-    for (let s = 0; s < subDots; s++) {
-      const [jx, jy, keep] = dotJitter(lon, lat, s);
-      // 高纬度经度压缩，按 cos(lat) 抽稀，避免点阵连成实线
-      if (keep > Math.min(1, Math.cos((lat * Math.PI) / 180) / 0.64)) continue;
-      const u = orthoUnit(lon + jx, lat + jy);
-      if (!u.visible) continue;
-      const x = cx + u.x * R;
-      const y = cy - u.y * R;
-      if (x < -4 || x > L.w + 4 || y < -4 || y > L.rulerY + 4) continue;
-      const b = dotBrightness(lon, lat, s);
-      const level = Math.max(
-        0,
-        Math.min(5, Math.floor((0.25 + b * 0.75) * 6 * (0.35 + 0.65 * u.z))),
-      );
-      buckets[level].push(x, y);
-    }
-  }
-  for (let k = 0; k < 6; k++) {
-    const arr = buckets[k];
-    if (!arr.length) continue;
-    const size = (1 + k * 0.22) * dotScale;
-    ctx.fillStyle = LIGHT_PALETTE[k];
-    for (let i = 0; i < arr.length; i += 2) {
-      ctx.fillRect(arr[i] - size / 2, arr[i + 1] - size / 2, size, size);
-    }
+  // 海岸线 / 国界极淡；省际共享边是地图的主结构
+  traceChains(ctx, provinceOutline(), L, 0.045, 0.10, 0.6);
+  traceChains(ctx, provinceSeams(), L, 0.16, 0.32, 0.85);
+
+  // 稀疏灯点：仅地理参照城市，数量固定，不随倍率加密
+  for (const ref of REFERENCE_LIGHTS) {
+    if (
+      orbit.nodes.some(
+        (n) => Math.abs(n.lon - ref.lon) < 0.9 && Math.abs(n.lat - ref.lat) < 0.9,
+      )
+    )
+      continue;
+    const q = P({ lon: ref.lon, lat: ref.lat }, L);
+    if (!q.ok || q.x < -24 || q.x > L.w + 24 || q.y < -24 || q.y > L.rulerY + 8) continue;
+    drawLamp(ctx, q.x, q.y, q.z, 13 + L.zoom * 1.1, 0.72);
   }
 
   // 构造基准轴：含胡焕庸线的整条大圆贯穿可见半球，读作结构线而非数据
@@ -355,6 +473,8 @@ function drawStatic(
     .sort((a, b) => a.q.y - b.q.y);
   let prevLabelY = -Infinity;
   for (const { n, q } of placed) {
+    // 真实档案定点：比地理参照灯更大更亮，环形标记再叠在光晕上
+    drawLamp(ctx, q.x, q.y, q.z, 19 + L.zoom * 1.5, 0.95);
     const rr = 4 + Math.sqrt(n.count) * 2.4;
     ctx.strokeStyle = "rgba(242,224,190,0.38)";
     ctx.lineWidth = 0.9;
@@ -834,6 +954,7 @@ export function OrbitGlobe({
           <p className="plate-orbit-note">{c.orbitHint}</p>
           <p className="plate-orbit-zoom-hint plate-mono">{c.zoomHint}</p>
           <p className="plate-orbit-noplot plate-mono">{c.noProjection}</p>
+          <p className="plate-orbit-map-note">{c.mapNote}</p>
         </aside>
       </div>
 

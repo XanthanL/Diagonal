@@ -73,6 +73,33 @@ export function orthoUnit(
 }
 
 /**
+ * orthoUnit 的逆：把观察坐标系里的单位向量还原成经纬度。
+ * 光照底图逐像素反投影用 —— 只有先知道这一屏像素对应地表哪一点，
+ * 才能把陆地 / 海洋 / 地形起伏画成贴合球面的明暗，而不是一张平面贴图。
+ */
+export function unproject(
+  x: number,
+  y: number,
+  z: number,
+  cLon: number = GLOBE.centerLon,
+  cLat: number = GLOBE.centerLat,
+): GeoPoint {
+  const l0 = cLon * RAD;
+  const p0 = cLat * RAD;
+  const sinL = Math.sin(l0);
+  const cosL = Math.cos(l0);
+  const sinP = Math.sin(p0);
+  const cosP = Math.cos(p0);
+  const vx = -x * sinL - y * sinP * cosL + z * cosP * cosL;
+  const vy = x * cosL - y * sinP * sinL + z * cosP * sinL;
+  const vz = y * cosP + z * sinP;
+  return {
+    lon: Math.atan2(vy, vx) / RAD,
+    lat: Math.asin(clamp(vz, -1, 1)) / RAD,
+  };
+}
+
+/**
  * 自动取景：把取景框四条边离散采样后投到单位球面，量出它占的单位宽高，
  * 再按当前画布的可用面积反推倍率。球面是弯的，只取四个角会低估跨度，
  * 所以沿边采样；倍率被 clamp 回 [min, max]，不会因极窄窗口把地球放大失真。
