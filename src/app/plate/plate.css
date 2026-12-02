@@ -27,7 +27,7 @@ html:has(.plate-root) > body {
   --line: color-mix(in srgb, var(--fg) 12%, transparent);
   --line-soft: color-mix(in srgb, var(--fg) 7%, transparent);
   --line-hard: color-mix(in srgb, var(--fg) 42%, transparent);
-  --accent: var(--diagonal-red, #B33A2A);
+  --accent: var(--diagonal-red, #1A1A1A);
 
   /* 字体：复用 layout.tsx 已加载的 family，不新增下载 */
   --font-display: var(--font-mono), ui-monospace, SFMono-Regular, Consolas, monospace;

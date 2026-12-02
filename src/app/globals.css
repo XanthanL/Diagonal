@@ -2363,4 +2363,61 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)) .anc-bottom {
   }
 }
 
+/* ==========================================================================
+   档案风 · 无彩色（2026-12-02）
+   --------------------------------------------------------------------------
+   用户要求：主站档案风格不要红色，只保留黑白色。
+   红色在主站有两条互不相通的入口，缺一条就会留下一半是红的：
+     1) 纯 CSS 规则走 --diagonal-red（著录页眉、目录、无封面封套、转场刻痕、
+        焦点环、Hero 控制点、主题色样、抽屉刻痕……）——把令牌解析为墨即可。
+     2) Tailwind 的 diagonal-red 是字面量（为支持 /alpha 修饰），不读变量 ——
+        全部类名变体必须单独改读 --diagonal-red，否则改了令牌仍有一半是红的。
+   暗场表面（atlas 黑底页、图片灯箱）把同一令牌反相为纸白：白底墨字 / 黑底
+   白字都由一条规则推导，组件里不写第二套 if/else，几何、字号、动效一行不动。
+   草木主题与 .theme-locked 锁定页整组不命中，色板逐像素保持原样。
+   ========================================================================== */
+html[data-theme="archive"]:not(:has(.theme-locked)) {
+  --diagonal-red: var(--foreground);
+}
+html[data-theme="archive"]:not(:has(.theme-locked)) :is(.site-surface-dark, .on-dark) {
+  --diagonal-red: var(--background);
+}
+
+/* 文字 / 背景 / 边框：把 Tailwind 字面量统一收回令牌。
+   ⚠ 前缀用 :where() 把特异性压到与 Tailwind 单类相同，只靠「后置」取胜：
+     若靠权重压过，hover:text-background 这类反相态（首页 full-index-link
+     hover 时的纸色字）会被这条 color 规则吃掉，变成黑底黑字。 */
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .text-diagonal-red,
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .hover\:text-diagonal-red:hover,
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .group:hover .group-hover\:text-diagonal-red {
+  color: var(--diagonal-red);
+}
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .bg-diagonal-red,
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .hover\:bg-diagonal-red:hover {
+  background-color: var(--diagonal-red);
+}
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .border-diagonal-red,
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .hover\:border-diagonal-red:hover {
+  border-color: var(--diagonal-red);
+}
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .group:hover .group-hover\:border-diagonal-red\/40 {
+  border-color: color-mix(in srgb, var(--diagonal-red) 40%, transparent);
+}
+/* 后台编辑器错误态的 bg-red-50 是另一支红，一并收回灰阶 */
+html:where([data-theme="archive"]:not(:has(.theme-locked))) .bg-red-50 {
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+/* 选区：全局 ::selection 仍是极淡的暗朱（草木风保持原样），档案风改成淡墨，
+   暗场改成淡纸白。这条同时压过 Tailwind 的 selection:bg-diagonal-red 变体，
+   所以黑底上不会出现「白底白字」选中态。 */
+html[data-theme="archive"]:not(:has(.theme-locked)) ::selection {
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  color: inherit;
+}
+html[data-theme="archive"]:not(:has(.theme-locked)) :is(.site-surface-dark, .on-dark) ::selection {
+  background: color-mix(in srgb, var(--background) 26%, transparent);
+}
+
+
 

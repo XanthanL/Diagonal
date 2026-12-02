@@ -613,7 +613,7 @@ function PhotoLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={caption}
-      className="fixed inset-0 z-[95] flex select-none flex-col bg-black/95 backdrop-blur-md"
+      className="fixed inset-0 z-[95] flex select-none flex-col bg-black/95 backdrop-blur-md on-dark"
     >
       <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-5">
         <span className="archive-text text-[10px] tracking-[0.3em] text-white/50">{label}</span>
