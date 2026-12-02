@@ -19,7 +19,7 @@ It is **not** a data pipeline or a headless CMS: the archive itself is plain HTM
 | `/artists` | Artist files for project participants |
 | `/projects/[project]` | Long-form project overviews |
 | `/lab/salt-particle` | Real-time salt-crystal particle simulation |
-| `/salt-plant-3d/`, `/gatehouse-3d/` | Standalone static subsites shipped in `public/` (see below) |
+| `/salt-plant-3d/` | Standalone static subsite shipped in `public/` (see below) |
 | `/colophon` | Colophon: the making of the site, with the developer's own work index |
 | `/admin` | Browser-only content console (see below) |
 
@@ -55,7 +55,6 @@ src/components/     page furniture, archive/atlas views, admin console
 src/content/archive committed document bodies (.html, one per language) + _store/index.json
 src/lib/            data loading, i18n, path helpers, sanitiser, admin plumbing
 salt-plant-3d/      standalone 3D subsite: the timber derrick (well-head tower)
-gatehouse-3d/       standalone 3D subsite: a fictional gatehouse in voxel form
 apparel-rack/       SEALED 2026-10-19 — virtual garment rack (Verlet cloth); cloth pattern
                     and look fell short of the bar. Unlisted, not synced into public/;
                     to revive it, restore the three registrations (see src/lib/subsites.json).
@@ -65,12 +64,12 @@ scripts/            image variant generation, subsite sync, deploy helpers
 .impeccable.md      the design context this repo's UI is held to
 ```
 
-The three `*-3d/` directories are **independent static apps**. The repo root is the single source of truth; their copies under `public/` are generated at build time and are git-ignored.
+The `salt-plant-3d/` directory is an **independent static app**. The repo root is the single source of truth; its copy under `public/` is generated at build time and is git-ignored.
 
-Two rules matter when touching them:
+Two rules matter when touching it:
 
 1. `three` is pinned to r160 and vendored per subsite so each remains self-contained after export.
-2. A new subsite entry point must also be registered in `isStandaloneSubproject()` in `src/components/PageTransition.tsx`. Without it, the client-side router intercepts the click, looks for an App Router route that does not exist, and lands on a 404.
+2. Subsite entries are registered in `src/lib/subsites.json`, which drives both the `public/` sync and the standalone-link handling in `src/components/PageTransition.tsx`. Register the URL in `src/app/sitemap.ts` too.
 
 ## Local development
 

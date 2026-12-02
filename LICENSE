@@ -32,7 +32,7 @@ SCOPE OF THIS LICENSE — WHAT "THE SOFTWARE" DOES AND DOES NOT COVER
      - everything under src/ (components, routes, libraries, styles)
      - scripts/, .github/, tailwind.config.js, next.config.mjs, tsconfig.json
      - procedural model definitions and their generating code under
-       salt-plant-3d/, gatehouse-3d/ and vacuum-salt/ (.js / .ts files)
+       salt-plant-3d/ and vacuum-salt/ (.js / .ts files)
 
 2. NOT covered by the MIT grant
 

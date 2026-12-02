@@ -1,6 +1,0 @@
-/* 门楼 3D —— 子站自有覆写。
-   通用外壳（设计 token / 顶栏 / 侧栏 / 详情抽屉 / 响应式）已单源抽到
-   /shared/viewer/chrome.css，由 index.html 在本文件之前引入，
-   因此这里只需写门楼场景自己的样式，且必然能覆盖通用层。
-
-   载入揭幕（斜切纸面翻页）同样在共享层：/shared/viewer/loader.css。 */

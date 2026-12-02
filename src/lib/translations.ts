@@ -31,7 +31,7 @@ export const translations = {
     labLabel: "03 · INTERACTIVE / 实验场 · DEMO",
     labTitle: "THE LAB",
     labIntro:
-      "实验场汇集对角线计划的交互式作品与可视化实验：真空制盐全流程 3D 解构、天车与门楼的 3D 解构、盐粒子模拟等。每项均可独立进入，作为可把玩的研究对象。",
+      "实验场汇集对角线计划的交互式作品与可视化实验：真空制盐全流程 3D 解构、天车的 3D 解构、盐粒子模拟等。每项均可独立进入，作为可把玩的研究对象。",
     labEnter: "进入 →",
     // Vacuum Salt（子项目入口，独立 Next app，由 merge-vacuum.js 并入 /vacuum-salt/）
     vacuumSaltLabel: "SUBPROJECT · VACUUM SALT",
@@ -43,10 +43,6 @@ export const translations = {
     labSaltPlantTitle: "天车 3D 解构",
     labSaltPlantDesc: "自贡井盐的标志——木构天车（井架）。杉木为骨、竹篾绳捆扎、无铁钉；实时 3D 解构其提卤与顿钻工艺。",
     labWip: "开发中 · 正在建造",
-    gatehouseLabel: "SUBPROJECT · 门楼",
-    gatehouseTitle: "门楼 · 魔幻绿水青山",
-    gatehouseDesc:
-      "对角线档案中的架空门楼：四重檐长牛角翘角，立于青山碧水之间，赖以拄其间。程序化体素建模，可交互环视、构件导览。",
 
     // Archive
     backToHome: "HOME",
@@ -110,7 +106,7 @@ export const translations = {
     labLabel: "03 · INTERACTIVE / LAB · DEMO",
     labTitle: "THE LAB",
     labIntro:
-      "The Lab gathers Diagonal's interactive works and visualization experiments — the vacuum salt-making pipeline in 3D, the derrick and gatehouse in 3D deconstruction, the salt-particle simulation, and more. Each opens independently as a playable object of study.",
+      "The Lab gathers Diagonal's interactive works and visualization experiments — the vacuum salt-making pipeline in 3D, the derrick in 3D deconstruction, the salt-particle simulation, and more. Each opens independently as a playable object of study.",
     labEnter: "ENTER →",
     // Vacuum Salt (sub-project entry; separate Next app merged into /vacuum-salt/)
     vacuumSaltLabel: "SUBPROJECT · VACUUM SALT",
@@ -125,10 +121,6 @@ export const translations = {
     labSaltPlantDesc:
       "The emblem of Zigong well salt — the timber derrick. Fir framed, bamboo-lashed, nail-free; a live 3D deconstruction of its brine-lifting and percussion-drilling craft.",
     labWip: "WIP · UNDER CONSTRUCTION",
-    gatehouseLabel: "SUBPROJECT · GATEHOUSE",
-    gatehouseTitle: "The Gatehouse · Green Hills, Blue Water",
-    gatehouseDesc:
-      "A fictional gatehouse from the Diagonal archive: four tiers of long bull-horn eaves, propped between green hills and blue water. Procedural voxel model — orbit and tour its members.",
 
     // Archive
     backToHome: "HOME",
