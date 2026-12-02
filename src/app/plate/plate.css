@@ -716,3 +716,179 @@ html:has(.plate-root) > body {
   .plate-root .plate-lang,
   .plate-root .plate-exit { transition: none; }
 }
+
+/* ── ORBIT · 夜航观测窗（第 4 种投影） ───────────────────────────────
+   暗场不是新主题，是嵌在档案纸面里的一块「图版 / 观测窗」：色板、字体、
+   边框仍取宿主令牌，只有窗内的图像内容自带夜面配色（图像色，不进 UI token）。
+   暗朱仅用于飞机与时间游标，面积远小于 0.5%。 */
+.plate-root .plate-orbit { padding-bottom: var(--space-6); }
+
+.plate-root .plate-orbit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line-hard);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+.plate-root .plate-orbit-disclaimer { text-align: right; }
+
+.plate-root .plate-orbit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  align-items: start;
+}
+
+.plate-root .plate-orbit-window { margin: 0; min-width: 0; }
+
+.plate-root .plate-orbit-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #080A0C;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.plate-root .plate-orbit-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plate-root .plate-orbit-window-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+
+.plate-root .plate-orbit-panel {
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-hard);
+}
+.plate-root .plate-orbit-leg { display: flex; align-items: baseline; gap: var(--space-3); }
+.plate-root .plate-orbit-leg-num {
+  font-size: var(--fs-display);
+  line-height: 1;
+  font-weight: var(--weight-display);
+  letter-spacing: -0.06em;
+}
+.plate-root .plate-orbit-leg-total { font-size: var(--fs-xs); color: var(--muted); }
+.plate-root .plate-orbit-kind {
+  margin-top: var(--space-2);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--accent);
+}
+
+.plate-root .plate-orbit-meta {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 6px var(--space-3);
+  margin: var(--space-5) 0 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+.plate-root .plate-orbit-meta > div { display: contents; }
+.plate-root .plate-orbit-meta dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+}
+.plate-root .plate-orbit-meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+.plate-root .plate-orbit-title {
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-cjk);
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  line-height: var(--lh-lg);
+}
+.plate-root .plate-orbit-read {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--fg);
+}
+
+.plate-root .plate-orbit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+.plate-root .plate-orbit-controls button { font-size: 10px; letter-spacing: var(--trk-label); }
+.plate-root .plate-orbit-controls button:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plate-root .plate-orbit-controls button[data-on="true"] { color: var(--accent); }
+
+.plate-root .plate-orbit-note,
+.plate-root .plate-orbit-noplot {
+  margin: var(--space-3) 0 0;
+  font-size: 10px;
+  line-height: var(--lh-xs);
+  color: var(--muted);
+}
+.plate-root .plate-orbit-noplot { font-family: var(--font-mono); color: var(--fg); }
+
+.plate-root .plate-orbit-ruler-note {
+  margin-top: var(--space-5);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: var(--trk-label);
+  color: var(--muted);
+}
+
+/* 四个视图按钮在中等宽度要收一点，避免挤到报头标题 */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .plate-root .plate-views button {
+    min-width: 68px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+}
+
+@media (max-width: 860px) {
+  .plate-root .plate-orbit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .plate-root .plate-orbit-canvas-wrap { aspect-ratio: 1 / 1; }
+  .plate-root .plate-orbit-head { flex-direction: column; gap: 2px; }
+  .plate-root .plate-orbit-disclaimer { text-align: left; }
+  .plate-root .plate-orbit-leg-num { font-size: 48px; }
+}
+
+@media (max-width: 420px) {
+  .plate-root .plate-orbit-window-cap { flex-direction: column; gap: 2px; }
+  .plate-root .plate-orbit-controls { gap: var(--space-2); }
+  .plate-root .plate-views button { padding-left: 4px; padding-right: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-root .plate-orbit-controls button { transition: none; }
+}

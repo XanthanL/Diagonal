@@ -1,6 +1,7 @@
 import { archiveData, type ArchiveItem } from "@/lib/data";
 import { archiveTimestamp } from "@/lib/archiveOrder";
 import { PlateApp } from "@/components/plate/PlateApp";
+import { buildOrbit } from "@/lib/plate-orbit";
 import {
   PLOT,
   avoidLabels,
@@ -144,5 +145,6 @@ function buildBoard(): PlateBoard {
 }
 
 export default function PlatePage() {
-  return <PlateApp board={buildBoard()} />;
+  const board = buildBoard();
+  return <PlateApp board={board} orbit={buildOrbit(board.records)} />;
 }

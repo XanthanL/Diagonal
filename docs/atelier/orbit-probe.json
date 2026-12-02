@@ -1,0 +1,115 @@
+{
+  "base": "http://127.0.0.1:3099",
+  "errors": [],
+  "desktop": {
+    "view": "orbit",
+    "numeral": "019",
+    "views": [
+      "1 INDEX 坐标板",
+      "2 LEDGER 台账",
+      "3 SPREAD 图版",
+      "4 ORBIT 夜航"
+    ],
+    "viewCount": 4,
+    "canvas": {
+      "w": 783,
+      "h": 489,
+      "cssW": "783px",
+      "cssH": "489px"
+    },
+    "wrap": {
+      "w": 783,
+      "h": 489
+    },
+    "warmPixels": 6329,
+    "darkPixels": 301408,
+    "nonBlack": 374952,
+    "legNum": "003",
+    "legTotal": "/ 019 · 航次",
+    "kind": "停留",
+    "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
+    "noPlot": "247 条线上记录无地理坐标，不投影到球面",
+    "disclaimer": "灯光场为程序化点阵，非卫星影像",
+    "overflow": 0
+  },
+  "departTarget": {
+    "fromLeg": 4,
+    "clicks": 4,
+    "targetIndex": 7
+  },
+  "depart": {
+    "legNum": "008",
+    "kind": "起飞",
+    "station": [
+      "2026.06.03 19:38",
+      "成都 → 上海",
+      "31.2N, 121.5E",
+      "224 · SH"
+    ]
+  },
+  "paused": {
+    "playLabel": "播放",
+    "on": "false"
+  },
+  "en": {
+    "lang": "en",
+    "allRootCount": 2,
+    "lensClone": true,
+    "cap": [
+      "BASE LINE · HU HUANYONG, 1935 · TENGCHONG—HEIHE GREAT CIRCLE",
+      "19 FIXED · 247 NO FIX"
+    ],
+    "noPlot": "247 online records have no coordinates and are not plotted on the globe",
+    "kind": "DEPART",
+    "views": [
+      "1 INDEX Coordinate board",
+      "2 LEDGER Ledger",
+      "3 SPREAD Spread",
+      "4 ORBIT Night pass"
+    ]
+  },
+  "index": {
+    "dots": 19,
+    "leaders": 19,
+    "noFix": "247",
+    "view": "index"
+  },
+  "ledger": {
+    "rows": 266,
+    "first": "266",
+    "view": "ledger"
+  },
+  "mobile390": {
+    "overflow": 0,
+    "canvas": {
+      "w": 358,
+      "h": 358
+    },
+    "wrap": {
+      "w": 358,
+      "h": 358
+    },
+    "viewCount": 4,
+    "titleVisible": true
+  },
+  "mobile375": {
+    "overflow": 0,
+    "canvas": {
+      "w": 343,
+      "h": 343
+    },
+    "wrap": {
+      "w": 343,
+      "h": 343
+    },
+    "viewCount": 4,
+    "titleVisible": true
+  },
+  "reduced": {
+    "playLabel": "播放",
+    "on": "false",
+    "canvasW": 783,
+    "legNum": "001"
+  },
+  "note": "真实生产静态导出 out/ 由本地静态服务 3099 验收；非 dev server"
+}

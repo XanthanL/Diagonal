@@ -153,13 +153,13 @@ export function avoidLabels(points: { y: number }[], gap = PLOT.rowGap): number[
 
 /* ── 文案：只写「是什么、在哪、什么时候」，不写抒情句 ───────────────── */
 export type PlateLang = "zh" | "en";
-export type PlateView = "index" | "ledger" | "spread";
+export type PlateView = "index" | "ledger" | "spread" | "orbit";
 
 export const COPY = {
   zh: {
     plate: "图版零号",
     plateEn: "PLATE 0",
-    subtitle: "对角线计划 · 归档记录的三种投影",
+    subtitle: "对角线计划 · 归档记录的四种投影",
     summary: "266 条归档记录 · 2024—2026 · 自贡 / 成都 / 上海 / 线上",
     index: "坐标板",
     ledger: "台账",
@@ -189,9 +189,29 @@ export const COPY = {
     prev: "上一版 ←",
     next: "下一版 →",
     back: "回坐标板 Esc",
-    hint: "1 / 2 / 3 切视图 · ← → 换版 · Esc 回坐标板",
+    hint: "1 / 2 / 3 / 4 切视图 · ← → 换版 / 换航次 · Esc 回坐标板",
     missing: "无封面",
     langSwitch: "EN",
+    /* ORBIT · 夜航观测窗 */
+    orbit: "夜航",
+    orbitEn: "ORBIT",
+    orbitWindow: "观测窗 · 地球夜面",
+    synthetic: "灯光场为程序化点阵，非卫星影像",
+    noProjection: "247 条线上记录无地理坐标，不投影到球面",
+    baseLineArc: "基准线 · 胡焕庸线 1935 · 腾冲—黑河大圆",
+    station: "站点",
+    flightLeg: "航次",
+    legArrive: "抵达站点",
+    legDepart: "起飞",
+    legHold: "停留",
+    play: "播放",
+    pause: "暂停",
+    prevLeg: "上一航次 ←",
+    nextLeg: "下一航次 →",
+    speed: "速度",
+    timeRuler: "时间刻度 · 按真实发布时间",
+    fixLegend: "定点 19 · 无定点 247",
+    orbitHint: "按记录顺序匀速播放；游标位置为真实发布时间",
     type: {
       Performance: "行为",
       Video: "影像",
@@ -208,7 +228,7 @@ export const COPY = {
   en: {
     plate: "PLATE ZERO",
     plateEn: "PLATE 0",
-    subtitle: "Diagonal · three projections of the same archive",
+    subtitle: "Diagonal · four projections of the same archive",
     summary: "266 archive records · 2024—2026 · Zigong / Chengdu / Shanghai / Online",
     index: "Coordinate board",
     ledger: "Ledger",
@@ -238,9 +258,29 @@ export const COPY = {
     prev: "← Previous",
     next: "Next →",
     back: "Esc · back to board",
-    hint: "1 / 2 / 3 switch view · ← → change plate · Esc back to board",
+    hint: "1 / 2 / 3 / 4 switch view · ← → change plate / leg · Esc back to board",
     missing: "NO COVER",
     langSwitch: "中",
+    /* ORBIT · night-side observation window */
+    orbit: "Night pass",
+    orbitEn: "ORBIT",
+    orbitWindow: "OBSERVATION WINDOW · EARTH, NIGHT SIDE",
+    synthetic: "Light field is a procedural dot matrix, not satellite imagery",
+    noProjection: "247 online records have no coordinates and are not plotted on the globe",
+    baseLineArc: "BASE LINE · HU HUANYONG, 1935 · TENGCHONG—HEIHE GREAT CIRCLE",
+    station: "STATION",
+    flightLeg: "LEG",
+    legArrive: "ARRIVE",
+    legDepart: "DEPART",
+    legHold: "HOLD",
+    play: "PLAY",
+    pause: "PAUSE",
+    prevLeg: "← Previous leg",
+    nextLeg: "Next leg →",
+    speed: "SPEED",
+    timeRuler: "TIME SCALE · ACTUAL PUBLICATION TIME",
+    fixLegend: "19 FIXED · 247 NO FIX",
+    orbitHint: "Legs play at a steady reading pace; the cursor marks actual publication time",
     type: {
       Performance: "Performance",
       Video: "Video",

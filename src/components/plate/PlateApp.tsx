@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { getLocalSrcSet, srcSetFallback } from "@/lib/path";
+import { OrbitGlobe } from "./OrbitGlobe";
+import type { OrbitModel } from "@/lib/plate-orbit";
 import {
   COPY,
   HU_NE,
@@ -33,7 +35,7 @@ const GEO_FIXES = [
 ];
 
 const VIEW_KEY = "diagonal:plate-view";
-const VIEWS: PlateView[] = ["index", "ledger", "spread"];
+const VIEWS: PlateView[] = ["index", "ledger", "spread", "orbit"];
 type LedgerOrder = "desc" | "asc" | "place";
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
@@ -368,12 +370,18 @@ function Spread({
 }
 
 /* ── 外壳 ──────────────────────────────────────────────────────────── */
-export function PlateApp({ board }: { board: PlateBoard }) {
+export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitModel }) {
   const { lang, toggleLang } = useI18n();
   const t = COPY[lang as PlateLang] ?? COPY.zh;
   const [view, setView] = useState<PlateView>("index");
   const [activeId, setActiveId] = useState<string>(board.records[0]?.id ?? "");
   const [order, setOrder] = useState<LedgerOrder>("desc");
+  const viewText: Record<PlateView, [string, string]> = {
+    index: [t.indexEn, t.index],
+    ledger: [t.ledgerEn, t.ledger],
+    spread: [t.spreadEn, t.spread],
+    orbit: [t.orbitEn, t.orbit],
+  };
 
   useEffect(() => {
     const stored = localStorage.getItem(VIEW_KEY) as PlateView | null;
@@ -430,6 +438,7 @@ export function PlateApp({ board }: { board: PlateBoard }) {
       if (e.key === "1") changeView("index");
       else if (e.key === "2") changeView("ledger");
       else if (e.key === "3") changeView("spread");
+      else if (e.key === "4") changeView("orbit");
       else if (e.key === "Escape") backToIndex();
       else if (e.key === "ArrowLeft" && view === "spread") shift(-1);
       else if (e.key === "ArrowRight" && view === "spread") shift(1);
@@ -438,7 +447,14 @@ export function PlateApp({ board }: { board: PlateBoard }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [changeView, backToIndex, shift, view]);
 
-  const numeral = view === "spread" && active ? pad3(active.seq) : view === "ledger" ? pad3(board.total) : "000";
+  const numeral =
+    view === "spread" && active
+      ? pad3(active.seq)
+      : view === "ledger"
+        ? pad3(board.total)
+        : view === "orbit"
+          ? pad3(orbit.fixCount)
+          : "000";
 
   return (
     <div className="plate-root" data-view={view}>
@@ -480,8 +496,8 @@ export function PlateApp({ board }: { board: PlateBoard }) {
                     data-on={view === v}
                   >
                     <span className="plate-view-key">{i + 1}</span>
-                    <span>{v === "index" ? t.indexEn : v === "ledger" ? t.ledgerEn : t.spreadEn}</span>
-                    <span className="plate-view-zh">{v === "index" ? t.index : v === "ledger" ? t.ledger : t.spread}</span>
+                    <span>{viewText[v][0]}</span>
+                    <span className="plate-view-zh">{viewText[v][1]}</span>
                   </button>
                 ))}
               </nav>
@@ -505,6 +521,9 @@ export function PlateApp({ board }: { board: PlateBoard }) {
                 onNext={() => shift(1)}
                 onBack={backToIndex}
               />
+            )}
+            {view === "orbit" && (
+              <OrbitGlobe board={board} orbit={orbit} lang={lang as PlateLang} />
             )}
           </main>
         </div>

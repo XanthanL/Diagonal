@@ -119,3 +119,29 @@ KW 2025 的「干预层」确实来自真实档案：约 1000 件草图、便签
 ## Phase 1 状态（2026-12-02）
 
 `PLATE 0` 原型已落地 `/plate`，**本阶段未生成任何图片**：坐标板、上缘地理尺、左缘时间尺、斜轴、发丝引出线、NO FIX 月度密度条全部由 CSS + SVG 绘制；SPREAD 直接复用现有 `src/content/archive/` 封面。清单里的 P1–P4 仍保持 `[待填]`，等统一生成后回填路径；P5 维持「建议不做」。
+
+---
+
+## P6 · 地球夜面底图（可选 · 第 4 视图 ORBIT）
+
+**状态：不建议现在生成。** ORBIT 观测窗目前完全由 Canvas 程序化绘制：真实陆地掩模点阵 + 经纬网 + 大圆弧 + 站点 + 时间刻度，可离线呈现、无外部资源、无伪造卫星数据的嫌疑。生成一张拟真「NASA 夜景」贴上去，反而会把一份**观测图**拉回**屏保**，且球面投影与节点位置难以和程序化绘制的经纬度严格对齐。
+
+若之后确实要更接近「外星实拍」的质感，正确做法是生成一张**等距圆柱投影（equirectangular 2:1）的抽象夜面贴图**，由渲染器按经纬度采样贴到正交球面上，而不是直接生成一张球形图片。
+
+- **Prompt（EN）**：
+  ```
+  Equirectangular 2:1 map texture of Earth at night, seen as an alien observational instrument
+  rather than a NASA photograph. Deep near-black oceans, land masses suggested only by sparse
+  warm-amber luminous granules of varying intensity clustered like halftone printing dots,
+  no recognizable city names, no borders, no clouds, no atmosphere glow, no labels, no text.
+  Flat cartographic projection, straight horizontal parallels, no spherical distortion,
+  extremely restrained, archival and diagrammatic, 2048x1024.
+  ```
+- **Negative**：`NASA Blue Marble, photorealistic clouds, blue atmosphere rim, lens flare, 3D globe, globe shadow, city labels, country borders, gradients, UI, text, watermark, kitsch screensaver`
+- **限制**：必须严格 2:1 equirectangular；球面弯曲、大气辉光、晨昏线由代码绘制，**不要画进贴图**，否则会与程序化图层重复。贴图只提供灯点质感，不代表真实人口或亮度。
+- **落位**：`public/images/plate/earth-night-equirect.webp`（≤400KB）。不要放进 `public/images/archive/`。
+- **产出路径**：`[待填]`
+
+### Phase 1 追加状态（2026-12-02）
+
+`PLATE 0` 已增至四种投影（INDEX / LEDGER / SPREAD / ORBIT）。P1–P5 仍为 `[待填]`，P6 为可选且默认不做。实拍证据见 `orbit-*.webp` 与 `orbit-probe.json`。

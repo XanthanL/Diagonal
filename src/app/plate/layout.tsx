@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     path: "/plate",
     title: "PLATE 0 · 图版零号 | DIAGONAL",
     description:
-      "对角线计划归档记录的三种投影：坐标板、台账、图版。同一份 266 条记录，按真实经纬度与发布时间落点。",
+      "对角线计划归档记录的四种投影：坐标板、台账、图版、夜航观测窗。同一份 266 条记录，按真实经纬度与发布时间落点。",
   }),
   robots: { index: false, follow: true },
 };
