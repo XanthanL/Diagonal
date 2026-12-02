@@ -262,6 +262,8 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 
 最终几轮本地连续构建失败，原因与代码无关：safe-delete 垫片把 Next 的 `fs.rm(out)` 转成回收站操作并超时；关掉垫片则 `out/404.html` 触发 EPERM；清理 `.next` 后 `next/font/google` 缓存丢失，本机代理未启动、`fonts.gstatic.com` 直连超时。因此完整导出与终版验收全部交给 CI 的干净 checkout（也是正式构建环境）。本地已验证：TypeScript / `next lint` 零警告、293 页静态导出、三视图 / 双语 / 移动端 / 旧主题无回归。
 
+另记：CI 在两次**纯文档提交**（`ab06aec`、`b800df1`）上出现过 `Build Next.js` exit 1（6–7 分钟中止、check-run annotation 只有 exit code、job 日志需仓库 admin 权限才能读）；同一份代码在前后相邻提交均 build + deploy success，重跑即通过，判为 runner 侧瞬时问题。图片变体脚本只扫 `public/images/{archive,artists}`，与 `docs/atelier/` 的新截图无关，已本地复跑排除。
+
 ### 12.7 截图附件
 
 `plate-index-desktop.webp`、`plate-ledger-desktop.webp`、`plate-spread-desktop.webp`、`plate-index-en.webp`、`plate-index-mobile.webp`、`plate-spread-mobile.webp`、`plate-home-after.webp`，以及 Phase 0 现状基准 `current-archive-desktop.webp` / `current-herbarium-desktop.webp` / `current-archive-mobile.webp`。**PLATE 系列是线上终版实拍**，已包含标签避让、BASE LINE 标签移位、入口 URL、斜轴特异性四处修正；`plate-probe.json` 为同轮 DOM 实测原始输出。
