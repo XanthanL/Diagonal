@@ -1,0 +1,41 @@
+{
+  "archive": {
+    "theme": "archive",
+    "season": "spring",
+    "tokens": {
+      "background": "#fafaf8",
+      "foreground": "#1a1a1a",
+      "accent": "#b33a2a"
+    },
+    "bodyFont": "__Inter_c808f6, __Inter_Fallback_c808f6, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", ",
+    "h1Font": "16px",
+    "sections": [
+      {
+        "id": "(hero)",
+        "height": 809
+      },
+      {
+        "id": "archive",
+        "height": 782
+      },
+      {
+        "id": "atlas",
+        "height": 539
+      },
+      {
+        "id": "lab",
+        "height": 640
+      }
+    ],
+    "indexRowCols": "176px 976px 0px",
+    "dock": true,
+    "scrollHeight": 3115
+  },
+  "herbarium": {
+    "theme": "herbarium",
+    "background": "rgb(243,241,231)",
+    "foreground": "#1f2419",
+    "accent": "#7d1c18",
+    "floraDisplayFont": "__Cormorant_Garamond_72c42e, __Cormorant_Garamond_Fallback_72c42e, __Newsreader_09f642, __Noto_Serif_SC_e3e4ca, __Noto_S"
+  }
+}
