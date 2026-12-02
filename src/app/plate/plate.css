@@ -1,0 +1,715 @@
+/*
+ * PLATE 0 / plate.css —— 本层唯一生效的 token + 规则文件。
+ *
+ * 作用域铁律：除第一条「条件化全局复位」外，所有选择器都以 .plate-root 为前缀。
+ * 复位写成 html:has(.plate-root) > body，是因为 root layout 挂在所有页面上的
+ * GlobalNav / SiteFooter / PageTransition / DropletLens 无法由嵌套 layout 摘掉，
+ * 而本任务不许改动任何现有文件。.plate-root 本身是 z-index:100 的 fixed 全屏容器，
+ * 直接盖住宿主全部固定层（最高 90）；这条 body 复位只是消掉底下那条多余滚动条。
+ * 该文件只在 /plate/ 页面被加载，因此旧两套主题永远读不到这里的任何规则。
+ *
+ * 数值逐条来自 docs/atelier/MASTER.md（archival-index 签名）。
+ * 字体走宿主 next/font 注入的 CSS 变量，不新增字体下载；色板走宿主令牌，不新增色相。
+ */
+
+/* ── 唯一的全局选择器：仅当本页存在 ───────────────────────────────── */
+html:has(.plate-root) > body {
+  overflow: hidden;
+  height: 100%;
+}
+
+.plate-root {
+  /* 色板：宿主变量优先，fallback 与 globals.css 实测一致 */
+  --bg: var(--background, #FAFAF8);
+  --bg-soft: #F2F2F2;
+  --fg: var(--foreground, #1A1A1A);
+  --muted: #6B6B66;
+  --line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --line-soft: color-mix(in srgb, var(--fg) 7%, transparent);
+  --line-hard: color-mix(in srgb, var(--fg) 42%, transparent);
+  --accent: var(--diagonal-red, #B33A2A);
+
+  /* 字体：复用 layout.tsx 已加载的 family，不新增下载 */
+  --font-display: var(--font-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* --font-mono 直接用宿主 next/font 注入的变量，不在此重复定义：
+     同名自引用会让整条声明作废，反而拿不到等宽字。 */
+  --font-cjk: var(--font-serif-cjk), var(--font-serif), serif;
+  --weight-display: 700;
+  --weight-body: 400;
+
+  /* 字阶 r=1.2 / base=14px / 6 级封顶 */
+  --fs-xs: 11.5px;
+  --fs-base: 14px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-display: 35px;
+
+  --lh-xs: 1.6;
+  --lh-base: 1.55;
+  --lh-lg: 1.33;
+  --lh-xl: 1.21;
+  --lh-2xl: 1.08;
+  --lh-display: 1.02;
+
+  --trk-display: -0.02em;
+  --trk-heading: -0.01em;
+  --trk-body: 0em;
+  --trk-label: 0.08em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --shadow: none;
+
+  --measure: 1440px;
+  --prose-width: 78ch;
+  --gutter: 16px;
+  --axis: left-rail;
+
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+  --ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+
+  /* PLATE 专有尺寸 */
+  --rail: 72px;
+  --plate-numeral: clamp(64px, 9vw, 140px);
+  --plate-text-col: 34em;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.plate-root *,
+.plate-root *::before,
+.plate-root *::after {
+  box-sizing: border-box;
+}
+
+.plate-root button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.plate-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plate-root .plate-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: var(--trk-label);
+}
+
+/* ── 外壳 ─────────────────────────────────────────────────────────── */
+.plate-root .plate-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.plate-root .plate-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.plate-root .plate-top-left,
+.plate-root .plate-top-right {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.plate-root .plate-monogram {
+  font-weight: var(--weight-display);
+  font-size: var(--fs-lg);
+  letter-spacing: 0;
+}
+
+.plate-root .plate-top-title {
+  font-weight: var(--weight-display);
+}
+
+.plate-root .plate-top-sub {
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plate-root .plate-lang,
+.plate-root .plate-exit {
+  color: var(--muted);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.plate-root .plate-lang:hover,
+.plate-root .plate-exit:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.plate-root .plate-lang {
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+}
+
+.plate-root .plate-body {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.plate-root .plate-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-5) 0;
+  border-right: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  writing-mode: vertical-rl;
+}
+
+.plate-root .plate-rail-mid {
+  color: var(--fg);
+}
+
+.plate-root .plate-main {
+  min-width: 0;
+  padding: 0 var(--space-5) var(--space-6);
+}
+
+.plate-root .plate-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* ── 报头：元数据前置、标题退为次级、极端字阶 ─────────────────────── */
+.plate-root .plate-masthead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding: var(--space-5) 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.plate-root .plate-numeral {
+  font-size: var(--plate-numeral);
+  font-weight: var(--weight-display);
+  line-height: 0.82;
+  letter-spacing: var(--trk-display);
+}
+
+.plate-root .plate-mast-meta {
+  padding-bottom: var(--space-1);
+}
+
+.plate-root .plate-mast-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--trk-heading);
+}
+
+.plate-root .plate-mast-summary {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.plate-root .plate-views {
+  display: flex;
+  gap: var(--space-1);
+  font-size: var(--fs-xs);
+}
+
+.plate-root .plate-views button {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  min-width: 82px;
+  padding: var(--space-2) var(--space-3) var(--space-2);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-normal) var(--ease);
+}
+
+.plate-root .plate-views button:hover {
+  opacity: 0.7;
+}
+
+.plate-root .plate-views button[data-on="true"] {
+  border-top-color: var(--accent);
+}
+
+.plate-root .plate-view-key {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.plate-root .plate-view-zh {
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* 视图切换：一次斜轴位移，不是淡入淡出堆叠 */
+@keyframes plateShift {
+  from { opacity: 0; transform: translate(-10px, 6px); }
+  to   { opacity: 1; transform: translate(0, 0); }
+}
+
+.plate-root .plate-main > section {
+  animation: plateShift var(--dur-normal) var(--ease) both;
+}
+
+/* ── 尺标说明 ─────────────────────────────────────────────────────── */
+.plate-root .plate-scale-note {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  letter-spacing: var(--trk-label);
+}
+
+.plate-root .plate-scale-note .plate-mono {
+  font-size: 10px;
+}
+
+/* ── INDEX · 坐标板 ───────────────────────────────────────────────── */
+.plate-root .plate-board {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 66vh, 640px);
+  margin-top: var(--space-2);
+}
+
+.plate-root .plate-board-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* vector-effect 不继承，必须逐元素设，否则非等比拉伸会把 1px 线拉成粗细不一 */
+.plate-root .plate-board-svg line,
+.plate-root .plate-board-svg path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-width: 1;
+}
+
+.plate-root .plate-grid line { stroke: var(--line-soft); }
+.plate-root .plate-rule { stroke: var(--line-hard); }
+/* 结构基准轴必须看得见：实线 1px。虚线在 non-scaling-stroke 下几乎消失，
+   对角线母题会退化成「只有网格、没有轴」。 */
+.plate-root .plate-axis { stroke: color-mix(in srgb, var(--fg) 55%, transparent); }
+.plate-root .plate-leaders path { stroke: var(--line); }
+.plate-root .plate-density line { stroke: var(--fg); }
+
+.plate-root .plate-rule-label,
+.plate-root .plate-fix-label,
+.plate-root .plate-axis-label,
+.plate-root .plate-plotted-note {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: var(--trk-label);
+  white-space: nowrap;
+}
+
+.plate-root .plate-rule-label { top: 0.5%; }
+.plate-root .plate-rule-sw { left: 9.6%; }
+.plate-root .plate-rule-ne { right: 4%; }
+.plate-root .plate-fix-label { top: 7%; transform: translateX(-50%); }
+/* 标注贴在斜轴起点（腾冲端）的空白处，不压标签列。旧值 left:47%/top:45%
+   正好落在第 8~10 行文字上，是截图里那处叠字的来源。 */
+.plate-root .plate-axis-label {
+  left: 9.6%;
+  top: 84%;
+  padding: 0 var(--space-2);
+  background: var(--bg);
+}
+
+.plate-root .plate-year-label {
+  position: absolute;
+  left: 0;
+  width: 6%;
+  transform: translateY(-50%);
+  text-align: right;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.plate-root .plate-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fg);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.plate-root .plate-row {
+  position: absolute;
+  left: 34.8%;
+  right: 2%;
+  display: grid;
+  grid-template-columns: 84px 72px 96px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  transform: translateY(-50%);
+  padding: 2px 0;
+  text-align: left;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--fg);
+  background: none;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-normal) var(--ease);
+}
+
+.plate-root .plate-row:hover {
+  transform: translate(4px, -50%);
+}
+
+.plate-root .plate-row:hover .plate-row-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.plate-root .plate-row-short { font-weight: var(--weight-display); }
+.plate-root .plate-row-city,
+.plate-root .plate-row-date { color: var(--muted); }
+.plate-root .plate-row-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plate-root .plate-nofix {
+  position: absolute;
+  left: 9.6%;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.plate-root .plate-nofix-count {
+  font-size: var(--fs-2xl);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--trk-display);
+}
+
+.plate-root .plate-nofix-tag,
+.plate-root .plate-nofix-note {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: var(--trk-label);
+}
+
+.plate-root .plate-nofix-tag { color: var(--fg); }
+.plate-root .plate-plotted-note { right: 2%; bottom: 2px; }
+.plate-root .plate-mobile-list { display: none; }
+
+/* ── LEDGER · 台账 ────────────────────────────────────────────────── */
+.plate-root .plate-ledger { padding-bottom: var(--space-8); }
+
+.plate-root .plate-ledger-head,
+.plate-root .plate-ledger-row {
+  display: grid;
+  grid-template-columns: 64px 108px 148px 92px minmax(0, 1fr) 132px;
+  gap: var(--space-4);
+  align-items: baseline;
+  font-size: var(--fs-xs);
+}
+
+.plate-root .plate-ledger-head {
+  position: sticky;
+  top: 56px;
+  z-index: 3;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line-hard);
+  background: var(--bg);
+  color: var(--muted);
+  text-align: left;
+}
+
+.plate-root .plate-ledger-head button {
+  text-align: left;
+  color: var(--muted);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.plate-root .plate-ledger-head button[data-on="true"] { color: var(--fg); }
+
+.plate-root .plate-ledger-row {
+  width: 100%;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-normal) var(--ease);
+}
+
+.plate-root .plate-ledger-row:hover {
+  transform: translateX(4px);
+}
+
+.plate-root .plate-ledger-row:hover .plate-ledger-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.plate-root .plate-ledger-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plate-root .plate-ledger-fix { color: var(--muted); text-align: right; }
+
+/* ── SPREAD · 一屏一图版 ──────────────────────────────────────────── */
+.plate-root .plate-spread {
+  display: grid;
+  grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+  gap: var(--space-7);
+  padding: var(--space-6) 0 var(--space-8);
+}
+
+.plate-root .plate-spread-numeral {
+  font-size: var(--plate-numeral);
+  font-weight: var(--weight-display);
+  line-height: 0.86;
+  letter-spacing: var(--trk-display);
+}
+
+.plate-root .plate-spread-id {
+  margin-top: var(--space-2);
+  font-size: 10px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.plate-root .plate-meta {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  row-gap: var(--space-1);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-hard);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.plate-root .plate-meta-row { display: contents; }
+.plate-root .plate-meta dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: var(--trk-label);
+  font-size: 10px;
+}
+.plate-root .plate-meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.plate-root .plate-spread-title {
+  margin: var(--space-5) 0 0;
+  max-width: var(--plate-text-col);
+  font-family: var(--font-cjk);
+  font-size: var(--fs-xl);
+  font-weight: 400;
+  line-height: var(--lh-lg);
+  letter-spacing: var(--trk-heading);
+}
+
+.plate-root .plate-spread-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.plate-root .plate-spread-tags span { border-bottom: 1px solid var(--line); }
+
+.plate-root .plate-spread-read {
+  display: inline-block;
+  margin-top: var(--space-5);
+  font-size: var(--fs-xs);
+  border-bottom: 1px solid var(--fg);
+  padding-bottom: 2px;
+}
+
+.plate-root .plate-spread-right { margin: 0; min-width: 0; }
+
+.plate-root .plate-spread-right img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 68vh;
+  /* 不裁切、不 cover、不强制比例 */
+}
+
+.plate-root .plate-spread-right figcaption {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.plate-root .plate-spread-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.plate-root .plate-spread-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-hard);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.plate-root .plate-spread-nav button:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── 移动端：斜轴不强行斜排，坐标板降级为纵向台账 ─────────────────── */
+@media (max-width: 860px) {
+  .plate-root .plate-body { grid-template-columns: minmax(0, 1fr); }
+  .plate-root .plate-rail { display: none; }
+  .plate-root .plate-main { padding: 0 var(--space-4) var(--space-6); }
+  .plate-root .plate-top {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+  }
+  .plate-root .plate-top-sub { display: none; }
+  .plate-root .plate-masthead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4) 0 var(--space-3);
+  }
+  .plate-root .plate-numeral { font-size: 64px; }
+  .plate-root .plate-views button { min-width: 0; flex: 1; }
+  .plate-root .plate-scale-note { flex-direction: column; gap: 2px; }
+  .plate-root .plate-board { display: none; }
+  .plate-root .plate-mobile-list { display: block; }
+  .plate-root .plate-mobile-head {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line-hard);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .plate-root .plate-mobile-row {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+  }
+  .plate-root .plate-mobile-row > span:first-child { font-size: 10px; color: var(--muted); }
+  .plate-root .plate-ledger-head,
+  .plate-root .plate-ledger-row {
+    grid-template-columns: 48px 84px minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .plate-root .plate-ledger-head > span:nth-child(4),
+  .plate-root .plate-ledger-head > span:nth-child(6),
+  .plate-root .plate-ledger-row > span:nth-child(4),
+  .plate-root .plate-ledger-row > span:nth-child(6) { display: none; }
+  .plate-root .plate-ledger-head { top: 0; }
+  .plate-root .plate-spread { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .plate-root .plate-spread-numeral { font-size: 64px; }
+  .plate-root .plate-spread-right img { max-height: none; width: 100%; }
+  .plate-root .plate-foot-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-root .plate-main > section { animation: none; }
+  .plate-root .plate-row,
+  .plate-root .plate-ledger-row,
+  .plate-root .plate-views button,
+  .plate-root .plate-lang,
+  .plate-root .plate-exit { transition: none; }
+}

@@ -1,0 +1,79 @@
+{
+  "index": {
+    "view": "index",
+    "dots": 19,
+    "rows": 19,
+    "gridLines": 24,
+    "leaders": 19,
+    "densityBars": 26,
+    "noFix": "247",
+    "numeral": "000",
+    "rootRect": {
+      "top": 0,
+      "left": 0,
+      "w": 1440,
+      "h": 900
+    },
+    "rootZ": "100",
+    "bodyOverflow": "hidden",
+    "monoFont": "__JetBrains_Mono_8b4aca, __JetBrains_Mono_Fallback_8b4aca",
+    "bg": "rgb(250, 250, 248)",
+    "fg": "rgb(26, 26, 26)",
+    "oldNavStillInDom": true,
+    "horizontalOverflow": 0,
+    "dotPositions": [
+      "26.4674%/20.1085%",
+      "26.4674%/20.3604%",
+      "26.4674%/20.6308%"
+    ]
+  },
+  "ledger": {
+    "view": "ledger",
+    "rows": 266,
+    "numeral": "266",
+    "firstRow": "266 2026.11.07 线上 · ON 文献 周彦华 | 技术的诗学：当代艺术与策展实践中的“基础设施研究” NO FIX"
+  },
+  "spread": {
+    "view": "spread",
+    "numeral": "266",
+    "imgSrc": "/images/archive/DIAGONAL-2026-WX1107/img-1.jpg",
+    "imgLoaded": true,
+    "imgNatural": "972x587",
+    "title": "周彦华 | 技术的诗学：当代艺术与策展实践中的“基础设施研究”",
+    "caption": "266 · 线上 · 2026.11.07 · —",
+    "metaRows": 14,
+    "hash": "#p=DIAGONAL-2026-WX1107"
+  },
+  "i18n": {
+    "dotsUnchanged": true,
+    "shortCodesUnchanged": true,
+    "summaryEn": "266 archive records · 2024—2026 · Zigong / Chengdu / Shanghai / Online",
+    "scaleEn": "GEOGRAPHY / TENGCHONG—HEIHE LINETENGCHONG 98.5E — HEIHE 127.5E"
+  },
+  "mobile": {
+    "boardVisible": "none",
+    "mobileRows": 266,
+    "horizontalOverflow": 0,
+    "plateOverflow": 0,
+    "numeralFont": "64px"
+  },
+  "mobileSpread": {
+    "view": "spread",
+    "horizontalOverflow": 0,
+    "columns": "358px"
+  },
+  "narrow": {
+    "horizontalOverflow": 0,
+    "plateOverflow": 0
+  },
+  "legacyDiff": {
+    "method": "Phase 0 原始 PNG 基准 vs 全新隔离 browser context 的干净首访（zh / archive）",
+    "sameSize": true,
+    "significantPixels": 1810,
+    "shareOfViewport": "0.14%",
+    "bbox": { "minX": 13, "minY": 18, "maxX": 1303, "maxY": 883 },
+    "verdict": "无版面位移；差异为左下角新增的 10px PLATE 0 入口 + 字体渲染抖动",
+    "invalidRunNote": "早期脚本在同 origin 下带着 EN 状态抓首页，得到 51012 像素的假回归；已改用隔离上下文修正"
+  },
+  "homeLang": { "lang": "zh-CN", "theme": "archive" }
+}

@@ -1,11 +1,12 @@
 # PLATE 0 / MASTER — 数值规格
 
-> 状态：**规格，未落地 CSS**。本阶段不写站点代码，因此不存在「文档与实现漂移」；落地时把本文件的值逐条搬进 `src/app/plate/plate.css`，并让该文件成为唯一生效的 token 文件。
+> 状态：**规格 + 已落地**（`src/app/plate/plate.css`，Phase 1）。
 > 数值基底：`archival-index`（`styles/signatures.json` 确定性签名，由 `emit_tokens.py --anchor archival-index --lang zh` 生成）。
 > 色板 / 字体栈 / 动效曲线：**宿主令牌覆盖**，依据 website-style-router 的 `host-align.md` 铁律 3（宿主已有 `--accent: #B33A2A` 时不许用锚点生成的棕色代替）。
 > 布局原型：`utility-board` 的斜轴坐标板变体 —— **有意偏离**锚点绑定的 `catalog-grid`。理由：本次任务要求「排版架构完全改变」；F5 只校验数值与中轴，不校验布局。数值与中轴仍与签名逐项一致。
 
 ```css
+/* 落地时这些 token 定义在 .plate-root 上，不是 :root —— 避免任何规则泄漏到旧页面 */
 :root {
   /* ── 色板：全部来自宿主 src/app/globals.css，不引入新色相 ── */
   --bg:          #FAFAF8;
@@ -17,7 +18,11 @@
   --accent-ink:  #B33A2A;
   --accent-soft: rgba(179, 58, 42, 0.10);
 
-  /* ── 字体：复用 layout.tsx 已加载的四个 family，不新增下载 ── */
+  /* ── 字体：复用 layout.tsx 已加载的四个 family，不新增下载 ──
+     实现里必须写 var(--font-mono) / var(--font-inter) / var(--font-serif-cjk)：
+     next/font 注入的是 __JetBrains_Mono_xxx 这类内部 family 名，
+     字面的 "JetBrains Mono" 取不到；也不能在 .plate-root 里同名重定义
+     --font-mono，那会变成自引用、整条声明作废。 */
   --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, "Noto Sans Mono CJK SC", monospace;
   --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, "Noto Sans Mono CJK SC", monospace;
@@ -78,21 +83,42 @@
 
 | token | 值 | 用途 |
 |---|---|---|
-| `--rail` | 72px | 左缘地理刻度尺 / 上缘时间刻度尺的宽 |
+| `--rail` | 72px | 左缘刻度尺 |
 | `--plate-numeral` | `clamp(64px, 9vw, 140px)` | 图版编号；显示尺寸，不进 `--fs-*` 字阶 |
-| `--plate-axis` | `-45deg` | SW→NE 结构轴，与宿主 `.hero-axis` 的 `rotate(-45deg)` 同源，但由装饰线升级为坐标系 |
+| `--plate-axis` | `-45deg` | SW→NE 结构轴，与宿主 `.hero-axis` 同源，由装饰线升级为基准线 |
 | `--plate-text-col` | 34em | 图版长文的实际正文栏；容器宽仍由 `--measure` 统一 |
 | `--plate-grid` | 12 | 基线列数；斜轴由第 1 列左下到第 12 列右上 |
 
-长文行距不另立 token：直接复用宿主 `globals.css` 的 `--doc-flow: 1.75em`（中文归档正文既有节奏）。`--lh-base: 1.55` 只服务于坐标板与台账的短文本。
+长文行距不另立 token：直接复用宿主 `globals.css` 的 `--doc-flow: 1.75em`。`--lh-base: 1.55` 只服务于坐标板与台账的短文本。
+
+## 坐标板几何（`src/lib/plate.ts` 的 `PLOT`）
+
+SVG 与 HTML 两层共用同一个 1000×640 虚拟画布，坐标全部由真实字段复算。
+
+| 字段 | 值 | 说明 |
+|---|---|---|
+| `W / H` | 1000 / 640 | viewBox |
+| `left / right` | 96 / 960 | 绘图区左右界 |
+| `top / bottom` | 56 / 540 | 绘图区上下界；数据点 Y 落在这里 |
+| `labelX` | 348 | 标签列起点（HTML 层 34.8%） |
+| `densityTop / densityHeight` | 566 / 28 | `NO FIX` 月度密度条 |
+| `rowGap` | 25 | 标签避让的最小行距 |
+
+X = `left + huProjection(lon, lat) * (right - left)`，其中投影是经纬度沿腾冲(98.5E,25.0N)→黑河(127.5E,50.2N)线的正交投影并夹到 0..1。
+Y = `bottom - ((epoch - minEpoch) / span) * (bottom - top)`。
+标签行先 greedy 拉开，再整组线性压缩到 `[top, bottom-40]`，下缘 40 单位留给密度条 —— 旧写法在循环内逐个 clamp 会让尾部若干行叠在同一 y。
+
+## 作用域（唯一例外已记录）
+
+所有规则以 `.plate-root` 为前缀。唯一一条全局选择器是 `html:has(.plate-root) > body { overflow: hidden; height: 100% }`，只用于消掉宿主那条多余滚动条；`plate.css` 只在 `/plate/` 加载，旧页面读不到。`.plate-root` 自身是 `z-index:100` 的 fixed 全屏滚动容器，盖住宿主 `GlobalNav`(80) / `PageTransition`(90) / `DropletLens` / `SiteThemeBackdrop` / `SiteFooter`，因此无需改动 root layout。
 
 ## never（可检查）
 
-- 不新增色相；`--accent` 面积 < 0.5%，只用于当前坐标点与状态点。
+- 不新增色相；`--accent` 面积 < 0.5%，只用于当前视图开关的上边线。
 - 不用卡片、圆角、阴影、渐变、纹理堆叠、玻璃拟态、3D。
 - 不用 `object-fit: cover` 裁切任何作品图；图像一律保持原始比例。
 - 不给中文正文加正字距，不用 `text-align: justify`，不用中文斜体。
-- 不写全局选择器；所有新 CSS 以 `.plate-root` 为作用域前缀。
+- 不写全局选择器（上述唯一条件化复位除外）。
 - 不改 `globals.css` / `themePrefs.ts` / `ThemeSwitch.tsx` / 任何现有组件。
 - 不新增字体下载；不新增第三个 `data-theme` 值。
 - 动效只动 `transform` / `opacity`；`prefers-reduced-motion` 下全部退化为无位移。
