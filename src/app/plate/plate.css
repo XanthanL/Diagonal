@@ -353,7 +353,10 @@ html:has(.plate-root) > body {
   stroke-width: 1;
 }
 
-.plate-root .plate-grid line { stroke: var(--line-soft); }
+/* 只给「无 class」的构造网格线上淡色。写成 .plate-grid line（特异性 0,2,1）
+   会连 .plate-rule / .plate-axis 一起命中，盖掉下面两条 0,2,0 的规则：
+   刻度线退化成 7%，结构基准轴也变 7%，对角线母题等于没画。 */
+.plate-root .plate-grid line:not([class]) { stroke: var(--line-soft); }
 .plate-root .plate-rule { stroke: var(--line-hard); }
 /* 结构基准轴必须看得见：实线 1px。虚线在 non-scaling-stroke 下几乎消失，
    对角线母题会退化成「只有网格、没有轴」。 */
