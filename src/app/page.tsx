@@ -453,7 +453,7 @@ export default function Home() {
         href="/plate"
         className="fixed bottom-3 left-3 z-[60] hidden md:inline archive-text text-[10px] tracking-widest opacity-30 transition-opacity duration-200 hover:opacity-70"
       >
-        PLATE 0 ↗
+        四种投影 ↗
       </a>
     </div>
   );

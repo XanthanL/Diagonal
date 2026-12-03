@@ -168,10 +168,6 @@ html:has(.plate-root) > body {
   letter-spacing: 0;
 }
 
-.plate-root .plate-top-title {
-  font-weight: var(--weight-display);
-}
-
 .plate-root .plate-top-sub {
   color: var(--muted);
   overflow: hidden;
@@ -250,14 +246,8 @@ html:has(.plate-root) > body {
   padding-bottom: var(--space-1);
 }
 
-.plate-root .plate-mast-title {
-  font-size: var(--fs-xl);
-  line-height: var(--lh-xl);
-  letter-spacing: var(--trk-heading);
-}
-
 .plate-root .plate-mast-summary {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   font-size: var(--fs-xs);
   color: var(--muted);
 }

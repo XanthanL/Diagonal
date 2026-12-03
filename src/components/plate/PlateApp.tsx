@@ -452,7 +452,6 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
         <header className="plate-top">
           <div className="plate-top-left">
             <span className="plate-monogram plate-mono">D/</span>
-            <span className="plate-top-title plate-mono">{t.plateEn}</span>
             <span className="plate-top-sub">{t.subtitle}</span>
           </div>
           <div className="plate-top-right">
@@ -473,7 +472,6 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
           <main className="plate-main">
             <div className="plate-masthead">
               <div className="plate-mast-meta">
-                <div className="plate-mast-title">{t.plate}</div>
                 <p className="plate-mast-summary plate-mono">{t.summary}</p>
               </div>
               <nav className="plate-views plate-mono" aria-label="views">
@@ -517,7 +515,7 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
         </div>
 
         <footer className="plate-foot plate-mono">
-          <span>DIAGONAL · {t.plateEn}</span>
+          <span>DIAGONAL</span>
           <span className="plate-foot-hint">{t.hint}</span>
           <span>{pad3(board.total)} {t.records}</span>
         </footer>

@@ -157,8 +157,6 @@ export type PlateView = "index" | "ledger" | "spread" | "orbit";
 
 export const COPY = {
   zh: {
-    plate: "图版零号",
-    plateEn: "PLATE 0",
     subtitle: "对角线计划 · 归档记录的四种投影",
     summary: "266 条归档记录 · 2024—2026 · 自贡 / 成都 / 上海 / 线上",
     index: "坐标板",
@@ -233,8 +231,6 @@ export const COPY = {
     } as Record<string, string>,
   },
   en: {
-    plate: "PLATE ZERO",
-    plateEn: "PLATE 0",
     subtitle: "Diagonal · four projections of the same archive",
     summary: "266 archive records · 2024—2026 · Zigong / Chengdu / Shanghai / Online",
     index: "Coordinate board",

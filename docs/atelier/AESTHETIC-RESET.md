@@ -394,6 +394,8 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 
 **删除的是编号，不是顺序。** 去掉报头巨型 `019`、视图按钮的 `1 / 2 / 3 / 4`、右栏航次 `003 / 019`、LEDGER 表头与行首、SPREAD 图注、移动端行首的流水号。保留：`VIEWS` 顺序数组与键盘 `1–4` 快捷键、台账按发布时间的排序、19 条航次的播放顺序、真实档案短码 / 日期 / 坐标、以及 `266 / 19 / 247` 这类**计数**。server 侧 `PlateRecord.seq` 字段本身也保留（它是稳定排序键，删了会动摇 `seqOf` 与台账顺序），只是 UI 不再把它印出来。masthead 因此从三列收成两列。
 
+用户随后追加「图版零号字样也去掉」：可见的编号命名全部撤除——报头 `图版零号` / `PLATE ZERO` 标题、顶栏 `PLATE 0`、页脚 `DIAGONAL · PLATE 0`、首页入口 `PLATE 0 ↗`（改为「四种投影 ↗」）、页面 title（改为「归档记录的四种投影 | DIAGONAL」）。`/plate` 路径、源码内部代号 `PLATE 0`、文件名与文档标题不变——去掉的是给读者看的编号字样，不是工程标识。报头只留一行摘要 + 视图开关，读取层级反而更干净。
+
 **地图平移。** `Layout` 把「视窗中心」与「球心」拆开：`vx/vy` 固定为投影中心（光照法线球仍锚在这里，否则一拖球面明暗跟着跑），`cx/cy = 视窗中心 + clamp(pan, ±0.8R)` 供所有 `P()` 反投影用。Pointer Events + pointer capture + rAF 合并高频 `pointermove`；`touch-action: pan-y` 让手机上竖向滚动不被吞。`dblclick` 在 pointer capture 下不稳定，改为 `pointerdown` 自判 340ms / 9px 内的二次按下（同时覆盖双触）；`AUTO` 与键盘 `0` 同时复位倍率和平移。
 
 **时间尺。** 底部 44px 透明命中层 `role="slider"`，`aria-valuenow` 是整段 2024.08—2026.11 的百分比，`aria-valuetext` 给真实日期；拖动映射的是**连续 epoch**，不再吸附到航次发布时间。落点按 epoch 二分到相邻航次并算出段内 `progress`，右栏记录、日期、坐标随之换档；Home / End 跳首尾。暂停态下拖动也会重画。
