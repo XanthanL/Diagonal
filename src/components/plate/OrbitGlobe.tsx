@@ -67,7 +67,6 @@ const FLIGHT_MIN = 32;
 const FLIGHT_MAX = 110;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const pad3 = (n: number) => String(n).padStart(3, "0");
 
 /**
  * 伪 3D 核心：把屏幕像素反投影回球面，取得法线与经纬度，逐像素算
@@ -413,12 +412,7 @@ function flightPath(leg: OrbitLeg, L: Layout): FlightSample[] {
 }
 
 /* ── 静态层：一次画完，之后只作为位图合成 ─────────────────────────── */
-function drawStatic(
-  ctx: CanvasRenderingContext2D,
-  L: Layout,
-  orbit: OrbitModel,
-  board: PlateBoard,
-) {
+function drawStatic(ctx: CanvasRenderingContext2D, L: Layout, orbit: OrbitModel) {
   const { cx, cy, vx, vy, R } = L;
   // 手机画布半径小，端点文字会压住站点标签：只留十字，文字交给窗下图注。
   // 用完整地球的 baseR 判定，否则一推近 compact 就会误变成桌面尺寸。
@@ -563,7 +557,7 @@ function drawStatic(
     ctx.font = `${compact ? 8 : 9}px ${MONO}`;
     ctx.textAlign = toRight ? "left" : "right";
     ctx.fillStyle = "rgba(244,230,206,0.82)";
-    ctx.fillText(`${n.code} · ${String(n.count).padStart(2, "0")}`, lx, labelY - 2);
+    ctx.fillText(n.code, lx, labelY - 2);
     ctx.textAlign = "left";
     prevLabelY = labelY;
   }
@@ -593,12 +587,6 @@ function drawStatic(
     ctx.lineTo(x + 0.5, y + (t.fixed ? 10 : 5));
     ctx.stroke();
   }
-  ctx.font = `9px ${MONO}`;
-  ctx.fillStyle = "rgba(176,196,210,0.55)";
-  ctx.fillText(board.minYear, x0, y + 20);
-  ctx.textAlign = "right";
-  ctx.fillText(board.maxYear, x1, y + 20);
-  ctx.textAlign = "left";
 }
 
 /* ── 动态层：每帧只画这几样 ───────────────────────────────────────── */
@@ -930,7 +918,7 @@ export function OrbitGlobe({
       const octx = off.getContext("2d");
       if (octx) {
         octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawStatic(octx, L, dataRef.current.orbit, dataRef.current.board);
+        drawStatic(octx, L, dataRef.current.orbit);
       }
       layoutRef.current = L;
       dirtyRef.current = true;
@@ -1195,7 +1183,6 @@ export function OrbitGlobe({
               aria-label={c.zoom}
             />
             <button type="button" aria-label="zoom in" onClick={() => nudgeZoom(1)}>+</button>
-            <span className="plate-orbit-zoom-value">×{shownZoom.toFixed(1)}</span>
             <button
               type="button"
               className="plate-orbit-zoom-auto"
@@ -1253,7 +1240,7 @@ export function OrbitGlobe({
             </button>
             <button type="button" onClick={() => goto(1)}>{c.nextLeg}</button>
             <button type="button" onClick={toggleSpeed} data-on={speed > 1}>
-              {c.speed} ×{speed}
+              {speed > 1 ? c.speedFast : c.speedNormal}
             </button>
           </div>
 
@@ -1266,8 +1253,7 @@ export function OrbitGlobe({
       </div>
 
       <p className="plate-orbit-ruler-note plate-mono">
-        {c.timeRuler} · {pad3(board.total)} {c.records} · {HU_SW.en} {HU_SW.lon}E /{" "}
-        {HU_NE.en} {HU_NE.lon}E
+        {c.timeRuler} · {HU_SW.en} / {HU_NE.en}
       </p>
     </section>
   );

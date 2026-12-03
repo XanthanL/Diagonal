@@ -433,13 +433,6 @@ html:has(.plate-root) > body {
   gap: var(--space-4);
 }
 
-.plate-root .plate-nofix-count {
-  font-size: var(--fs-2xl);
-  font-weight: var(--weight-display);
-  line-height: 1;
-  letter-spacing: var(--trk-display);
-}
-
 .plate-root .plate-nofix-tag,
 .plate-root .plate-nofix-note {
   font-size: 10px;
@@ -784,13 +777,6 @@ html:has(.plate-root) > body {
   margin: 0;
   accent-color: var(--fg);
   cursor: ew-resize;
-}
-.plate-root .plate-orbit-zoom-value {
-  flex: 0 0 auto;
-  min-width: 38px;
-  text-align: right;
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
 }
 /* 操作说明放右栏台账区，不挤进仪器控件行 */
 .plate-root .plate-orbit-zoom-hint {

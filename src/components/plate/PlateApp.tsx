@@ -38,7 +38,6 @@ const VIEW_KEY = "diagonal:plate-view";
 const VIEWS: PlateView[] = ["index", "ledger", "spread", "orbit"];
 type LedgerOrder = "desc" | "asc" | "place";
 
-const pad3 = (n: number) => String(n).padStart(3, "0");
 const pctX = (x: number) => `${(x / PLOT.W) * 100}%`;
 const pctY = (y: number) => `${(y / PLOT.H) * 100}%`;
 
@@ -177,11 +176,10 @@ function IndexBoard({
     <section className="plate-index" aria-label={c.index}>
       <div className="plate-scale-note plate-scale-geo">
         <span>{c.geoScale}</span>
-        <span className="plate-mono">{HU_SW.en} {HU_SW.lon}E — {HU_NE.en} {HU_NE.lon}E</span>
+        <span className="plate-mono">{HU_SW.en} — {HU_NE.en}</span>
       </div>
       <div className="plate-scale-note plate-scale-time">
         <span>{c.timeScale}</span>
-        <span className="plate-mono">{board.minYear} — {board.maxYear}</span>
       </div>
 
       <div className="plate-board">
@@ -234,7 +232,6 @@ function IndexBoard({
         ))}
 
         <div className="plate-nofix">
-          <span className="plate-nofix-count plate-mono">{pad3(board.unplotted)}</span>
           <span className="plate-nofix-tag plate-mono">{c.noFixEn} / {c.noFix}</span>
           <span className="plate-nofix-note">{c.noFixNote}</span>
         </div>
@@ -244,8 +241,7 @@ function IndexBoard({
       {/* 移动端：不强行斜排，降级为纵向台账 */}
       <div className="plate-mobile-list">
         <div className="plate-mobile-head plate-mono">
-          <span>{c.noFixEn} {board.unplotted} / {board.total}</span>
-          <span>{board.minYear}—{board.maxYear}</span>
+          <span>{c.noFixEn}</span>
         </div>
         {board.records.map((r) => (
           <button type="button" className="plate-mobile-row" key={r.id} onClick={() => onOpen(r.id)}>
@@ -291,7 +287,7 @@ function Ledger({
         <button type="button" onClick={() => onOrder("asc")} data-on={order === "asc"}>{c.orderAsc}</button>
         <button type="button" onClick={() => onOrder("place")} data-on={order === "place"}>{c.place}</button>
         <span>{c.medium}</span>
-        <span className="plate-ledger-title-col">{c.records} · {board.total}</span>
+        <span className="plate-ledger-title-col">{c.records}</span>
         <span>{c.coords}</span>
       </div>
       <div className="plate-ledger-rows">
@@ -517,7 +513,6 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
         <footer className="plate-foot plate-mono">
           <span>DIAGONAL</span>
           <span className="plate-foot-hint">{t.hint}</span>
-          <span>{pad3(board.total)} {t.records}</span>
         </footer>
       </div>
     </div>

@@ -409,3 +409,15 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 > ⚠ 单张「起飞态」截图会骗人：若抓在航段 `progress ≈ 0`，动态层只有一小段竖直亮线，看起来像「没有弧线」。判断轨迹要用连续帧或数值探针，不要用一帧定结论。
 
 证据图：`plate-interact-desktop.webp`、`plate-interact-takeoff.webp`、`plate-interact-flight.webp`、`plate-interact-panned.webp`、`plate-interact-scrub-right.webp`、`plate-interact-mobile-390.webp`、`plate-orbit-arc-frames.webp`。**本阶段依然没有生成任何 AI 图片。**
+
+### 12.15 极简主义：撤掉全部界面数字（用户「把无关紧要的数字都去掉，先锋艺术档案，同时也是极简主义的」）
+
+12.14 里刻意保留的 `266 / 19 / 247` 计数，这一节按新要求全部撤除。判断标准只有一条：**界面性的统计与状态数字去掉，档案本体的真实数据保留**。
+
+**去掉的**：站点标签 `CD · 01` 的计数（只留 `CD`）、缩放倍率 `×2.3`、速度 `×1.5`（按钮改为「常速 / 快进」文字状态）、时间尺两端 `2024 / 2026`（刻度线保留）、NO FIX 大计数 `247`、记录总数 `266`（页脚 / 台账表头 / 时间尺注记）、`定点 19 · 无定点 247` 图例、坐标板顶部的年份范围与经度端点、双语文案中所有统计数字（`summary` / `noFixNote` / `plottedNote` / `noProjection` / `fixLegend`）、胡焕庸线的 `1935`、「`0` 回到自动取景」改说 `AUTO`。`pad3()` 与两个失效的 CSS 规则一并删除。
+
+**保留的**：档案短码 `WX1107`、真实档案 ID、发布时间 `2026.03.19`、经纬度 `29.3N 104.7E`、时间尺游标日期、时间轴刻度（读图必需的坐标）、四视图顺序与键盘 `1–4`。去的不是「数字」这个符号，而是**不指向任何具体记录的界面计数器**。
+
+实现上把 `drawStatic()` 的 `board` 参数删掉（原本只为画两端年份），调用点同步；`.plate-nofix` / `.plate-foot` 少一列后靠既有 flex 布局自然收拢，没有新增布局规则。验收从 45 项加到 **56/56 PASS**：新增断言覆盖总数不出现、报头 / 页脚 / 图例 / 注记无数字、倍率元素已删、速度是文字状态、档案日期仍在，另有两条源码断言（站点标签不带 `padStart` 计数、画布不再 `fillText(board.minYear|maxYear)`）；`_intro_reg.cjs` 仍 54/54。证据图已刷新。
+
+**本阶段依然没有生成任何 AI 图片。**
