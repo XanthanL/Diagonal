@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-03T06:25:22.540Z",
-  "total": 54,
-  "passed": 54,
+  "at": "2026-12-03T14:18:30.808Z",
+  "total": 56,
+  "passed": 56,
   "failed": 0,
   "checks": [
     {
@@ -12,12 +12,12 @@
     {
       "name": "桌面: 内容元素 ≥ 60",
       "pass": true,
-      "detail": "elCount=124"
+      "detail": "elCount=110"
     },
     {
       "name": "桌面: 版面文本 ≥ 300 字符",
       "pass": true,
-      "detail": "textLen=508"
+      "detail": "textLen=483"
     },
     {
       "name": "桌面: 巨型字标 DIAGONAL",
@@ -35,9 +35,19 @@
       "detail": "1px"
     },
     {
-      "name": "桌面: 真实数据矩阵 266/19/07/2024",
+      "name": "桌面: 词条矩阵 ARCHIVE/GEOGRAPHY/FIELDWORK/ORIGIN",
       "pass": true,
-      "detail": "[\"266\",\"19\",\"07\",\"2024\"]"
+      "detail": "[\"ARCHIVE\",\"GEOGRAPHY\",\"FIELDWORK\",\"ORIGIN\"]"
+    },
+    {
+      "name": "桌面: 揭幕整版零阿拉伯数字",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "过场巨型 000 已删除",
+      "pass": true,
+      "detail": "source check"
     },
     {
       "name": "桌面: 7 站点索引",
@@ -47,17 +57,17 @@
     {
       "name": "桌面: 站点逐行不重叠且已入场",
       "pass": true,
-      "detail": "[[472.75,\"1\"],[498.75,\"1\"],[524.75,\"1\"],[550.75,\"1\"],[576.75,\"1\"],[602.75,\"1\"],[628.75,\"1\"]]"
+      "detail": "[[469.75,\"1\"],[495.75,\"1\"],[521.75,\"1\"],[547.75,\"1\"],[573.75,\"1\"],[599.75,\"1\"],[625.75,\"1\"]]"
     },
     {
       "name": "桌面: 站点含鹤岗/自贡/重庆",
       "pass": true,
-      "detail": "01 HEGANG 鹤岗 | 02 HARBIN 哈尔滨 | 03 SHENYANG 沈阳 | 04 FUSHUN 抚顺 | 05 CHENGDU 成都 | 06 ZIGONG 自贡 | 07 CHONGQING 重庆"
+      "detail": "HEGANG 鹤岗 | HARBIN 哈尔滨 | SHENYANG 沈阳 | FUSHUN 抚顺 | CHENGDU 成都 | ZIGONG 自贡 | CHONGQING 重庆"
     },
     {
       "name": "桌面: 中英双语并置",
       "pass": true,
-      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 NO. 001 · 2024— · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFORMANCE & INTERDISCIPLINARY RESEARCH 行为艺术档案 · 跨学科研究 自东北至西南 · "
+      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 OPEN ARCHIVE · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFORMANCE & INTERDISCIPLINARY RESEARCH 行为艺术档案 · 跨学科研究 自东北至西南 · NE "
     },
     {
       "name": "桌面: 灰阶条 6 级且互不相同",
@@ -112,7 +122,7 @@
     {
       "name": "桌面: 右栏四种投影索引 4 行",
       "pass": true,
-      "detail": "{\"n\":4,\"text\":\"FOUR PROJECTIONS · 四种投影\\n01\\nINDEX\\n坐标板\\n02\\nLEDGER\\n台账\\n03\\nSPREAD\\n图版\\n04\\nORBIT\\n夜航\"}"
+      "detail": "{\"n\":4,\"text\":\"FOUR PROJECTIONS · 四种投影\\nINDEX\\n坐标板\\nLEDGER\\n台账\\nSPREAD\\n图版\\nORBIT\\n夜航\"}"
     },
     {
       "name": "桌面: 无 page error",
@@ -137,12 +147,12 @@
     {
       "name": "mobile-390: 字标不出血",
       "pass": true,
-      "detail": "{\"x\":22,\"y\":127.234375,\"w\":272.546875,\"h\":46.359375,\"right\":294.546875,\"bottom\":173.59375}"
+      "detail": "{\"x\":22,\"y\":125.90625,\"w\":272.546875,\"h\":46.359375,\"right\":294.546875,\"bottom\":172.265625}"
     },
     {
       "name": "mobile-390: 站点全部落在视口内",
       "pass": true,
-      "detail": "[[511.828125,19],[530.828125,19],[549.828125,19],[568.828125,19],[587.828125,19],[606.828125,19],[625.828125,19]]"
+      "detail": "[[513.15625,19],[532.15625,19],[551.15625,19],[570.15625,19],[589.15625,19],[608.15625,19],[627.15625,19]]"
     },
     {
       "name": "mobile-390: 报头/尺规不重叠",
@@ -177,12 +187,12 @@
     {
       "name": "mobile-375: 字标不出血",
       "pass": true,
-      "detail": "{\"x\":22,\"y\":82.796875,\"w\":262.03125,\"h\":44.578125,\"right\":284.03125,\"bottom\":127.375}"
+      "detail": "{\"x\":22,\"y\":81.796875,\"w\":262.03125,\"h\":44.578125,\"right\":284.03125,\"bottom\":126.375}"
     },
     {
       "name": "mobile-375: 站点全部落在视口内",
       "pass": true,
-      "detail": "[[378.203125,19],[397.203125,19],[416.203125,19],[435.203125,19],[454.203125,19],[473.203125,19],[492.203125,19]]"
+      "detail": "[[379.203125,19],[398.203125,19],[417.203125,19],[436.203125,19],[455.203125,19],[474.203125,19],[493.203125,19]]"
     },
     {
       "name": "mobile-375: 报头/尺规不重叠",
@@ -207,7 +217,7 @@
     {
       "name": "EN localStorage: 揭幕仍双语",
       "pass": true,
-      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 NO. 001 · 2024— · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFO"
+      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 OPEN ARCHIVE · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFORMA"
     },
     {
       "name": "reduced-motion: 入场动画关闭",
@@ -227,7 +237,7 @@
     {
       "name": "reduced-motion: 版面密度不变",
       "pass": true,
-      "detail": "124/7"
+      "detail": "110/7"
     },
     {
       "name": "真实访客: 冷启动先 hold 盖满",

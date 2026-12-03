@@ -548,7 +548,6 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
   }
   /* 页间图板：reduced-motion 下 JS 直接跳转、不进 cover，这里再兜一层 */
   .pt-impression,
-  .pt-impression-numeral,
   .pt-impression-foot {
     transition: none !important;
   }
@@ -719,20 +718,10 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
 
 /* 元数据：巨型编号在左上，真实路径与状态在左下。盖满才淡入、揭幕先淡掉，
    免得随板飘过新页。只动 opacity。 */
-.pt-impression-numeral,
 .pt-impression-foot {
   position: absolute;
   opacity: 0;
   transition: opacity 180ms var(--ease-out);
-}
-.pt-impression-numeral {
-  top: 7vh;
-  left: 6vw;
-  font-family: var(--font-mono);
-  font-size: clamp(88px, 13vw, 196px);
-  line-height: 0.82;
-  letter-spacing: -0.06em;
-  color: var(--foreground);
 }
 .pt-impression-foot {
   bottom: 8vh;
@@ -757,18 +746,15 @@ html[data-theme="herbarium"]:not(:has(.theme-locked)):has(.archive-detail) .site
   border-left: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
   white-space: nowrap;
 }
-.pt-cover .pt-impression-numeral,
 .pt-cover .pt-impression-foot {
   opacity: 1;
   transition-delay: 200ms;
 }
-.pt-reveal .pt-impression-numeral,
 .pt-reveal .pt-impression-foot {
   opacity: 0;
   transition-delay: 0ms;
 }
 @media (max-width: 640px) {
-  .pt-impression-numeral { font-size: clamp(64px, 22vw, 112px); }
   .pt-impression-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
   .pt-impression-state { padding-left: 0; border-left: 0; }
 }
@@ -892,24 +878,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   to { transform: translate3d(560%, 0, 0) skewX(-12deg); }
 }
 
-/* 极淡的巨型计数水印，给版面一层纵深，缓慢漂移 */
-.pt-reg-watermark {
-  position: absolute;
-  top: 17%;
-  right: -1vw;
-  font-family: var(--font-inter), sans-serif;
-  font-weight: 900;
-  font-size: clamp(200px, 40vw, 620px);
-  line-height: 0.78;
-  letter-spacing: -0.09em;
-  color: color-mix(in srgb, var(--foreground) 4.5%, transparent);
-  user-select: none;
-  animation: ptRegDrift 14s linear infinite alternate;
-}
-@keyframes ptRegDrift {
-  to { transform: translate3d(-4%, -2%, 0); }
-}
-
 .pt-reg-sheet {
   position: absolute;
   inset: 0;
@@ -1001,7 +969,7 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   color: color-mix(in srgb, var(--foreground) 44%, transparent);
 }
 
-/* 真实数据矩阵：266 条归档 / 19 个地理定点 / 7 个站点 / 2024 起始 */
+/* 词条矩阵：四个描述性英文词占满同一 12 列网格，不承载编号或计数 */
 .pt-reg-matrix {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1011,18 +979,21 @@ html[data-intro-ready="1"] .pt-reg-exposure {
 }
 .pt-reg-fact {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 14px 16px 14px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 14px 16px 16px 0;
   border-right: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 .pt-reg-fact:last-child { border-right: 0; }
-.pt-reg-fact-num {
+.pt-reg-fact-word {
   font-family: var(--font-inter), sans-serif;
-  font-weight: 900;
-  font-size: clamp(30px, 4.2vw, 64px);
+  font-weight: 700;
+  font-size: clamp(20px, 2.5vw, 38px);
   line-height: 1;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .pt-reg-fact-label {
   display: flex;
@@ -1060,16 +1031,10 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   text-transform: uppercase;
   color: color-mix(in srgb, var(--foreground) 54%, transparent);
 }
-.pt-reg-sites-head em {
-  margin-left: auto;
-  font-style: normal;
-  font-size: 11px;
-  color: var(--foreground);
-}
 .pt-reg-sites { list-style: none; margin: 0; padding: 0; }
 .pt-reg-site {
   display: grid;
-  grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) 1fr;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) 1fr;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
@@ -1079,7 +1044,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
-.pt-reg-site-no { color: color-mix(in srgb, var(--foreground) 42%, transparent); }
 .pt-reg-site-en { font-weight: 700; }
 .pt-reg-site-zh {
   font-family: var(--font-serif-cjk), serif;
@@ -1120,7 +1084,7 @@ html[data-intro-ready="1"] .pt-reg-exposure {
 .pt-reg-proj-list { list-style: none; margin: 0; padding: 0; }
 .pt-reg-proj {
   display: grid;
-  grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) 1fr;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) 1fr;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
@@ -1128,7 +1092,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   font-size: 9px;
   letter-spacing: 0.18em;
 }
-.pt-reg-proj-no { color: color-mix(in srgb, var(--foreground) 42%, transparent); }
 .pt-reg-proj-en { font-weight: 700; color: color-mix(in srgb, var(--foreground) 82%, transparent); }
 .pt-reg-proj-zh {
   font-family: var(--font-serif-cjk), serif;
@@ -1150,13 +1113,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
     transparent calc(50% + 0.5px)
   );
 }
-.pt-reg-seal span {
-  position: absolute;
-  right: 7px;
-  bottom: 5px;
-  font-size: 9px;
-  color: color-mix(in srgb, var(--foreground) 56%, transparent);
-}
 .pt-reg-greyscale { display: flex; margin-top: 6px; }
 .pt-reg-greyscale span {
   width: 18px;
@@ -1171,7 +1127,7 @@ html[data-intro-ready="1"] .pt-reg-exposure {
 .pt-reg-greyscale span:nth-child(5) { --tone: 72%; }
 .pt-reg-greyscale span:nth-child(6) { --tone: 90%; }
 
-/* 底部尺规：0–100 的刻度 + 匀速游标（不显示百分比，不编造进度） */
+/* 底部尺规：无数字的刻度 + 匀速游标，只表示「仍在进行」 */
 .pt-reg-foot {
   display: flex;
   align-items: center;
@@ -1310,7 +1266,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   .pt-reg-in,
   .pt-reg-marks,
   .pt-reg-exposure,
-  .pt-reg-watermark,
   .pt-reg-cursor,
   .pt-reg-live { animation: none !important; }
   .pt-reg-in,
@@ -1328,9 +1283,9 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   .pt-reg-vertical { display: none; }
   .pt-reg-subline { font-size: 8px; letter-spacing: 0.12em; gap: 4px 12px; }
   .pt-reg-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pt-reg-fact { padding: 8px 8px 8px 0; gap: 8px; }
+  .pt-reg-fact { padding: 8px 8px 10px 0; gap: 4px; }
   .pt-reg-fact:nth-child(2) { border-right: 0; }
-  .pt-reg-fact-num { font-size: clamp(26px, 8vw, 42px); }
+  .pt-reg-fact-word { font-size: clamp(15px, 4.4vw, 24px); }
   .pt-reg-fact-label { font-size: 7px; letter-spacing: 0.1em; }
   .pt-reg-sheet { justify-content: space-between; }
   .pt-reg-lower { grid-template-columns: 1fr; gap: 14px; flex: 0 0 auto; }
@@ -1346,7 +1301,7 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   .pt-reg-colophon-foot { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
   .pt-reg-seal { width: 54px; margin-bottom: 0; }
   .pt-reg-site {
-    grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr) 1fr;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) 1fr;
     gap: 6px;
     padding: 3px 0;
     font-size: 8px;
@@ -1354,11 +1309,6 @@ html[data-intro-ready="1"] .pt-reg-exposure {
   }
   .pt-reg-foot { font-size: 7px; gap: 8px; letter-spacing: 0.1em; }
   .pt-reg-loading { display: none; }
-  .pt-reg-watermark {
-    top: 30%;
-    font-size: 46vw;
-    color: color-mix(in srgb, var(--foreground) 3%, transparent);
-  }
   .pt-reg-axis { opacity: 0.45; }
   .pt-reg-exposure { width: 14vw; opacity: 0.6; }
   .pt-rule { background: color-mix(in srgb, var(--foreground) 18%, transparent); }

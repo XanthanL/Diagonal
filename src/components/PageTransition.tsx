@@ -8,7 +8,7 @@ import { INTRO_MAX_MS } from "@/lib/introAssets";
 type TransitionPhase = "idle" | "intro" | "cover" | "reveal";
 
 const COVER_MS = 460; // 图板沿 SW→NE 轴压入盖满：与 CSS 的 .pt-cover 时长严格对齐
-const HOLD_MS = 140; // 盖满后的短促定格，让图板上的编号与路径有一拍可读
+const HOLD_MS = 140; // 盖满后的短促定格，让图板上的路径与状态有一拍可读
 const REVEAL_MS = 600; // 沿同一方向继续移出右上，揭开新页
 // 首屏纸面的完整生命周期（280ms 定格 + 600ms 右移）由 globals.css 的 .pt-intro 独占，
 // JS 只负责事后摘 class；两侧时长必须保持对齐。
@@ -32,7 +32,7 @@ function isAssetLink(pathname: string) {
  * 页间转场（不依赖 View Transitions API，保证 Chrome/Safari/Firefox 手感一致）：
  * 1. 点击站内链接 → 一块坐标图板沿 SW→NE 基准轴压入盖住旧页：12 列基线网格、
  *    一条 -45deg 结构基准线、一枚暗朱扫描刻痕；
- * 2. 路由在板下完成切换，盖满后定格一拍，让巨型编号与真实目标路径被读到；
+ * 2. 路由在板下完成切换，盖满后定格一拍，让真实目标路径被读到；
  * 3. 板沿同一方向继续移出右上，揭开新页，新页同时上浮入场。
  * 全程只动 transform / opacity，方向连续、无回弹。视觉语言与 /plate 的 INDEX 同源：
  * 元数据前置、正交网格、零拟物装饰。
@@ -269,7 +269,6 @@ export function PageTransition({ children }: { children: ReactNode }) {
             <div className="pt-impression-sheet">
               <div className="pt-impression-cursor" />
             </div>
-            <span className="pt-impression-numeral">000</span>
             <div className="pt-impression-foot">
               <span className="pt-impression-path">{targetPath || "/"}</span>
               <span className="pt-impression-state">
@@ -288,29 +287,29 @@ export function PageTransition({ children }: { children: ReactNode }) {
  *
  * 旧版只有一行 10px 字标 + 一条假进度线，纸面盖住首屏的一两秒里整屏读成空白。
  * 这里改成一张「正在曝光的档案校样」：12 列编辑网格、套印错位的巨型字标、
- * 真实档案计数、沿线站点索引、印刷定位标记、0–100 刻度尺与匀速扫描游标。
+ * 词条索引、沿线站点索引、印刷定位标记、无数字刻度尺与匀速扫描游标。
  *
  * ⚠ 全部静态 SSR + 纯 CSS，不读 lang、不读状态、不设定时器 —— 揭幕由 <head>
  *   同步脚本与 .pt-carriage 的 ptIntroLift 独占，hydration 迟到时纸面必须已经
  *   完整可读。hold 只 paused carriage，内部扫描照常跑，加载期间画面是活的。
- * ⚠ 只用 --foreground 的灰阶，不引入任何红色；数字全部取自站点真实数据，
- *   不编造进度百分比（游标匀速往复表示「仍在进行」）。
+ * ⚠ 只用 --foreground 的灰阶，不引入任何红色；画面不出现编号、计数或百分比，
+ *   游标匀速往复只表示「仍在进行」，不假装进度。
  */
 const REG_FACTS = [
-  { num: "266", en: "ARCHIVED ENTRIES", zh: "归档条目" },
-  { num: "19", en: "GEOGRAPHIC FIXES", zh: "地理定点" },
-  { num: "07", en: "FIELD SITES", zh: "工作站点" },
-  { num: "2024", en: "INITIATED", zh: "项目起始" },
+  { word: "ARCHIVE", en: "ARCHIVED ENTRIES", zh: "归档条目" },
+  { word: "GEOGRAPHY", en: "GEOGRAPHIC FIXES", zh: "地理定点" },
+  { word: "FIELDWORK", en: "FIELD SITES", zh: "工作站点" },
+  { word: "ORIGIN", en: "INCEPTION", zh: "项目起始" },
 ] as const;
 
 const REG_SITES = [
-  ["01", "HEGANG", "鹤岗"],
-  ["02", "HARBIN", "哈尔滨"],
-  ["03", "SHENYANG", "沈阳"],
-  ["04", "FUSHUN", "抚顺"],
-  ["05", "CHENGDU", "成都"],
-  ["06", "ZIGONG", "自贡"],
-  ["07", "CHONGQING", "重庆"],
+  ["HEGANG", "鹤岗"],
+  ["HARBIN", "哈尔滨"],
+  ["SHENYANG", "沈阳"],
+  ["FUSHUN", "抚顺"],
+  ["CHENGDU", "成都"],
+  ["ZIGONG", "自贡"],
+  ["CHONGQING", "重庆"],
 ] as const;
 
 function IntroRegistrationSheet() {
@@ -319,15 +318,13 @@ function IntroRegistrationSheet() {
       <div className="pt-reg-field" />
       <div className="pt-reg-axis" />
       <div className="pt-reg-exposure" />
-      <div className="pt-reg-watermark" aria-hidden="true">266</div>
 
       <div className="pt-reg-sheet">
         <header className="pt-reg-head pt-reg-in">
           <span className="pt-reg-head-id">DIAGONAL<i>／</i>对角线计划</span>
           <span className="pt-reg-head-kind">REGISTRATION SHEET <i>·</i> 登记校样</span>
           <span className="pt-reg-head-meta">
-            NO. 001 <i>·</i> 2024— <i>·</i>
-            <em className="pt-reg-live" /> SYSTEM
+            <em className="pt-reg-live" /> OPEN ARCHIVE <i>·</i> SYSTEM
           </span>
         </header>
 
@@ -349,7 +346,7 @@ function IntroRegistrationSheet() {
         <div className="pt-reg-matrix pt-reg-in">
           {REG_FACTS.map((f) => (
             <div className="pt-reg-fact" key={f.en}>
-              <span className="pt-reg-fact-num">{f.num}</span>
+              <span className="pt-reg-fact-word">{f.word}</span>
               <span className="pt-reg-fact-label">
                 <b>{f.en}</b>
                 <i>{f.zh}</i>
@@ -361,14 +358,13 @@ function IntroRegistrationSheet() {
         <div className="pt-reg-lower">
           <div className="pt-reg-index">
             <div className="pt-reg-sites-head pt-reg-in">
-              FIELD SITES <i>·</i> 沿线站点 <em>07</em>
+              FIELD SITES <i>·</i> 沿线站点
             </div>
             <ol className="pt-reg-sites">
               {REG_SITES.map((s) => (
-                <li className="pt-reg-site pt-reg-in" key={s[1]}>
-                  <span className="pt-reg-site-no">{s[0]}</span>
-                  <span className="pt-reg-site-en">{s[1]}</span>
-                  <span className="pt-reg-site-zh">{s[2]}</span>
+                <li className="pt-reg-site pt-reg-in" key={s[0]}>
+                  <span className="pt-reg-site-en">{s[0]}</span>
+                  <span className="pt-reg-site-zh">{s[1]}</span>
                   <span className="pt-reg-site-dash" />
                 </li>
               ))}
@@ -380,23 +376,22 @@ function IntroRegistrationSheet() {
               <div className="pt-reg-proj-head">FOUR PROJECTIONS <i>·</i> 四种投影</div>
               <ol className="pt-reg-proj-list">
                 {[
-                  ["01", "INDEX", "坐标板"],
-                  ["02", "LEDGER", "台账"],
-                  ["03", "SPREAD", "图版"],
-                  ["04", "ORBIT", "夜航"],
+                  ["INDEX", "坐标板"],
+                  ["LEDGER", "台账"],
+                  ["SPREAD", "图版"],
+                  ["ORBIT", "夜航"],
                 ].map((p) => (
-                  <li className="pt-reg-proj" key={p[1]}>
-                    <span className="pt-reg-proj-no">{p[0]}</span>
-                    <span className="pt-reg-proj-en">{p[1]}</span>
-                    <span className="pt-reg-proj-zh">{p[2]}</span>
+                  <li className="pt-reg-proj" key={p[0]}>
+                    <span className="pt-reg-proj-en">{p[0]}</span>
+                    <span className="pt-reg-proj-zh">{p[1]}</span>
                     <span className="pt-reg-site-dash" />
                   </li>
                 ))}
               </ol>
             </div>
             <div className="pt-reg-colophon-foot">
-              <div className="pt-reg-seal" aria-hidden="true"><span>45°</span></div>
-              <span>SHEET 01 / 01</span>
+              <div className="pt-reg-seal" aria-hidden="true" />
+              <span>PROOF SHEET</span>
               <div className="pt-reg-greyscale" aria-hidden="true">
                 <span /><span /><span /><span /><span /><span />
               </div>
