@@ -812,132 +812,571 @@ html[data-intro-ready="1"] #main-content[data-nav="intro"] .home-page > section:
   transform: none !important;
 }
 
-/* 纸面：与页面同色（用户要求），所以翻页全靠边缘读——投影与先行线是唯一的线索 */
-.pt-sheet {
+/* ── 首屏揭幕：登记校样 / REGISTRATION SHEET ──────────────────────────
+   旧版是一行 10px 字标 + 一条假进度线，纸面盖住首屏的一两秒里整屏读成空白。
+   现在是整版 12 列编辑网格：套印错位的巨型字标、真实档案计数、沿线站点
+   索引、印刷定位标记、0–100 刻度尺与匀速扫描游标。极端字阶（8px ↔ 15vw）
+   与元数据前置，是当代编辑设计 / 校样美学的骨架，不是往空白处加装饰。
+
+   ⚠ 只动 transform / opacity；底色与结构线全部静态 paint 一次。
+   ⚠ 揭幕仍由 <head> 脚本与 .pt-carriage 的 ptIntroLift 独占，本段不参与
+     抬纸时序、不依赖 hydration；hold 只 paused carriage，内部扫描照常跑。
+   ⚠ 只用 --foreground 的灰阶，不引入 --diagonal-red（档案风严格黑白）。 */
+.pt-reg-field {
   position: absolute;
-  top: -20vh;
-  bottom: -20vh;
-  left: calc(-1 * var(--veil-overflow));
-  right: calc(-1 * var(--veil-overflow));
-  background: var(--background);
-  transform: skewX(-12deg);
-  /* 纸边落在页面上的投影：同色之下它就是「一张纸」的唯一物证，必须够宽够深 */
-  box-shadow: 0 0 70px 24px rgba(26, 26, 26, 0.14);
+  inset: -2px;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      145deg,
+      transparent calc(50% - 0.5px),
+      color-mix(in srgb, var(--foreground) 30%, transparent) calc(50% - 0.5px),
+      color-mix(in srgb, var(--foreground) 30%, transparent) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      145deg,
+      transparent calc(53% - 0.5px),
+      color-mix(in srgb, var(--foreground) 9%, transparent) calc(53% - 0.5px),
+      color-mix(in srgb, var(--foreground) 9%, transparent) calc(53% + 0.5px),
+      transparent calc(53% + 0.5px)
+    ),
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 8.3333% 100%, 100% 12.5%;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
-/* 先行线：各领先自己方向上的纸边 --rule-lead——全站对角母题在这里充当转场指针。
-   盖页时看右那条，揭幕时看左那条；盖满瞬间两条都在视口外。
-   同色方案里这条线是运动的主角，所以给到 2px / 45% 墨，不能省 */
+/* 带刻度的基准轴：沿 -35deg 斜切，和全站对角母题同向 */
+.pt-reg-axis {
+  position: absolute;
+  top: 50%;
+  left: -20%;
+  width: 140%;
+  height: 13px;
+  transform: translateY(-50%) rotate(-35deg);
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--foreground) 24%, transparent) 0 1px,
+    transparent 1px 26px
+  );
+  opacity: 0.7;
+}
+
+/* 曝光带：加载期间匀速横扫，表示「仍在进行」而非假进度。<head> 脚本放行后
+   切成单次扫过，把「图好了、纸要抬开」变成一次可见的曝光。 */
+.pt-reg-exposure {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 22vw;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--foreground) 5%, transparent),
+    transparent
+  );
+  transform: translate3d(-160%, 0, 0) skewX(-12deg);
+  animation: ptRegExposure 3600ms linear infinite;
+  will-change: transform;
+}
+html[data-intro-ready="1"] .pt-reg-exposure {
+  animation-duration: 760ms;
+  animation-iteration-count: 1;
+  animation-timing-function: var(--ease-wipe);
+}
+@keyframes ptRegExposure {
+  from { transform: translate3d(-160%, 0, 0) skewX(-12deg); }
+  to { transform: translate3d(560%, 0, 0) skewX(-12deg); }
+}
+
+/* 极淡的巨型计数水印，给版面一层纵深，缓慢漂移 */
+.pt-reg-watermark {
+  position: absolute;
+  top: 17%;
+  right: -1vw;
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  font-size: clamp(200px, 40vw, 620px);
+  line-height: 0.78;
+  letter-spacing: -0.09em;
+  color: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+  user-select: none;
+  animation: ptRegDrift 14s linear infinite alternate;
+}
+@keyframes ptRegDrift {
+  to { transform: translate3d(-4%, -2%, 0); }
+}
+
+.pt-reg-sheet {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3.4vw, 54px) clamp(22px, 4.2vw, 72px) clamp(18px, 2.8vw, 44px);
+  color: var(--foreground);
+}
+
+/* 报头：三段元数据，中间是这张纸的性质 */
+.pt-reg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.pt-reg-head-id { font-weight: 700; letter-spacing: 0.14em; white-space: nowrap; }
+.pt-reg-head-kind { color: color-mix(in srgb, var(--foreground) 56%, transparent); }
+.pt-reg-head-meta { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.pt-reg-head i,
+.pt-reg-subline i,
+.pt-reg-sites-head i,
+.pt-reg-foot i { font-style: normal; opacity: 0.38; }
+.pt-reg-live {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--foreground);
+  animation: ptRegPulse 1600ms ease-in-out infinite alternate;
+}
+@keyframes ptRegPulse {
+  from { opacity: 0.22; }
+  to { opacity: 0.9; }
+}
+
+/* 主字标：实心 + 空心副本错开几像素 = 印刷套印不准（misregistration） */
+.pt-reg-title { position: relative; margin-top: clamp(14px, 3vh, 38px); }
+.pt-reg-wordmark-wrap { position: relative; display: inline-block; }
+.pt-reg-wordmark {
+  display: block;
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  font-size: clamp(76px, 13.5vw, 232px);
+  line-height: 0.82;
+  letter-spacing: -0.085em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pt-reg-wordmark-ghost {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 46%, transparent);
+  transform: translate3d(7px, 5px, 0);
+  pointer-events: none;
+}
+.pt-reg-subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  margin-top: 14px;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(9px, 0.78vw, 11px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+}
+.pt-reg-subline span:last-child {
+  font-family: var(--font-serif-cjk), serif;
+  letter-spacing: 0.26em;
+}
+.pt-reg-vertical {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--foreground) 44%, transparent);
+}
+
+/* 真实数据矩阵：266 条归档 / 19 个地理定点 / 7 个站点 / 2024 起始 */
+.pt-reg-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(16px, 3vh, 36px);
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.pt-reg-fact {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 16px 14px 0;
+  border-right: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.pt-reg-fact:last-child { border-right: 0; }
+.pt-reg-fact-num {
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  font-size: clamp(30px, 4.2vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+.pt-reg-fact-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.pt-reg-fact-label b { font-weight: 400; color: color-mix(in srgb, var(--foreground) 72%, transparent); }
+.pt-reg-fact-label i {
+  font-style: normal;
+  font-family: var(--font-serif-cjk), serif;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--foreground) 46%, transparent);
+}
+
+.pt-reg-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+  flex: 1;
+  min-height: 0;
+  margin-top: clamp(14px, 2.6vh, 30px);
+}
+.pt-reg-sites-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 54%, transparent);
+}
+.pt-reg-sites-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--foreground);
+}
+.pt-reg-sites { list-style: none; margin: 0; padding: 0; }
+.pt-reg-site {
+  display: grid;
+  grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.pt-reg-site-no { color: color-mix(in srgb, var(--foreground) 42%, transparent); }
+.pt-reg-site-en { font-weight: 700; }
+.pt-reg-site-zh {
+  font-family: var(--font-serif-cjk), serif;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+}
+.pt-reg-site-dash {
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--foreground) 20%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+.pt-reg-colophon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: clamp(14px, 2vw, 30px);
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 48%, transparent);
+}
+/* 右栏第二组索引：四种投影，与左侧沿线站点形成对位 */
+.pt-reg-projections { width: 100%; }
+.pt-reg-proj-head {
+  margin-bottom: 10px;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--foreground) 54%, transparent);
+}
+.pt-reg-proj-list { list-style: none; margin: 0; padding: 0; }
+.pt-reg-proj {
+  display: grid;
+  grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+.pt-reg-proj-no { color: color-mix(in srgb, var(--foreground) 42%, transparent); }
+.pt-reg-proj-en { font-weight: 700; color: color-mix(in srgb, var(--foreground) 82%, transparent); }
+.pt-reg-proj-zh {
+  font-family: var(--font-serif-cjk), serif;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--foreground) 56%, transparent);
+}
+.pt-reg-colophon-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* 被对角基准线一分为二的印章：构成主义式的极简图示，非装饰贴图 */
+.pt-reg-seal {
+  position: relative;
+  width: clamp(70px, 9vw, 132px);
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 34%, transparent);
+  background: linear-gradient(
+    145deg,
+    var(--foreground) 0 calc(50% - 0.5px),
+    var(--background) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.pt-reg-seal span {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  font-size: 9px;
+  color: color-mix(in srgb, var(--foreground) 56%, transparent);
+}
+.pt-reg-greyscale { display: flex; margin-top: 6px; }
+.pt-reg-greyscale span {
+  width: 18px;
+  height: 9px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+  background: color-mix(in srgb, var(--foreground) var(--tone, 0%), transparent);
+}
+.pt-reg-greyscale span:nth-child(1) { --tone: 0%; }
+.pt-reg-greyscale span:nth-child(2) { --tone: 18%; }
+.pt-reg-greyscale span:nth-child(3) { --tone: 36%; }
+.pt-reg-greyscale span:nth-child(4) { --tone: 54%; }
+.pt-reg-greyscale span:nth-child(5) { --tone: 72%; }
+.pt-reg-greyscale span:nth-child(6) { --tone: 90%; }
+
+/* 底部尺规：0–100 的刻度 + 匀速游标（不显示百分比，不编造进度） */
+.pt-reg-foot {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  margin-top: clamp(14px, 2.4vh, 28px);
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.pt-reg-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--foreground) 78%, transparent);
+}
+.pt-reg-scale {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--foreground) 28%, transparent) 0 1px,
+    transparent 1px
+  );
+  background-size: 5% 5px;
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+}
+/* 游标是一整条与尺子等宽的层，只把最左 2px 画成墨；
+   translateX(100%) 相对自身宽度，正好把那 2px 从尺子左端送到右端 */
+.pt-reg-cursor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px);
+  animation: ptRegScan 2200ms linear infinite;
+}
+@keyframes ptRegScan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+.pt-reg-loading { white-space: nowrap; color: color-mix(in srgb, var(--foreground) 54%, transparent); }
+
+/* 印刷定位标记：四角裁切十字 + 左右靶心 */
+.pt-reg-marks { position: absolute; inset: 0; pointer-events: none; animation: ptRegFade 400ms var(--ease-out) 500ms both; }
+.pt-reg-crop {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid color-mix(in srgb, var(--foreground) 46%, transparent);
+}
+.pt-reg-crop-tl { top: 10px; left: 10px; border-top-width: 1px; border-left-width: 1px; }
+.pt-reg-crop-tr { top: 10px; right: 10px; border-top-width: 1px; border-right-width: 1px; }
+.pt-reg-crop-bl { bottom: 10px; left: 10px; border-bottom-width: 1px; border-left-width: 1px; }
+.pt-reg-crop-br { bottom: 10px; right: 10px; border-bottom-width: 1px; border-right-width: 1px; }
+.pt-reg-target {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 34%, transparent);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.pt-reg-target::before,
+.pt-reg-target::after {
+  content: "";
+  position: absolute;
+  background: color-mix(in srgb, var(--foreground) 34%, transparent);
+}
+.pt-reg-target::before { left: 50%; top: -5px; bottom: -5px; width: 1px; }
+.pt-reg-target::after { top: 50%; left: -5px; right: -5px; height: 1px; }
+.pt-reg-target-l { left: 12px; }
+.pt-reg-target-r { right: 12px; }
+
+/* 两条先行线：斜切边缘的刻线，随纸面一同右移，给揭幕一个方向指针 */
 .pt-rule {
   position: absolute;
   top: -20vh;
   bottom: -20vh;
-  right: calc(-1 * (var(--veil-overflow) + var(--rule-lead)));
+  right: 0;
   width: 2px;
-  background: rgba(26, 26, 26, 0.45);
+  background: color-mix(in srgb, var(--foreground) 38%, transparent);
   transform: skewX(-12deg);
 }
 .pt-rule-lead {
   right: auto;
-  left: calc(-1 * (var(--veil-overflow) + var(--rule-lead)));
+  left: 0;
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
 }
-/* 线上的一枚暗朱刻痕：转场里唯一的红，只作结构信号 */
-.pt-rule::after {
+.pt-rule:not(.pt-rule-lead)::after {
   content: "";
   position: absolute;
   top: 22%;
   left: 0;
   width: 2px;
   height: 88px;
-  background: var(--diagonal-red);
+  background: color-mix(in srgb, var(--foreground) 72%, transparent);
 }
 
-/* 字标：随纸面一起横穿屏幕。放在纸面竖直中心——该处 skewX 位移恒为 0，
-   无需按视口高度补偿。只在盖页/定格期间淡入，揭幕即淡掉，免得脱离纸面浮在新页上 */
-.pt-mark {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--veil-overflow) + 6vw);
-  transform: translateY(-50%);
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: rgba(26, 26, 26, 0.45);
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out);
+/* 分区错峰入场：60ms 一档，最后一档也落在 INTRO_MIN_MS=1150ms 之内。
+   纸面被 hold 时 carriage 的抬纸 paused，但这些入场不受影响，加载期间可读。 */
+.pt-reg-in { animation: ptRegIn 260ms var(--ease-out) var(--d, 0ms) both; }
+@keyframes ptRegIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.pt-intro .pt-mark {
-  opacity: 1;
-  transition-delay: 240ms;
+@keyframes ptRegFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.pt-reg-head { --d: 40ms; }
+.pt-reg-wordmark-wrap { --d: 100ms; }
+.pt-reg-subline { --d: 160ms; }
+.pt-reg-vertical { --d: 220ms; }
+.pt-reg-matrix { --d: 260ms; }
+.pt-reg-sites-head,
+.pt-reg-colophon { --d: 320ms; }
+.pt-reg-site:nth-child(1) { --d: 340ms; }
+.pt-reg-site:nth-child(2) { --d: 400ms; }
+.pt-reg-site:nth-child(3) { --d: 460ms; }
+.pt-reg-site:nth-child(4) { --d: 520ms; }
+.pt-reg-site:nth-child(5) { --d: 580ms; }
+.pt-reg-site:nth-child(6) { --d: 640ms; }
+.pt-reg-site:nth-child(7) { --d: 700ms; }
+.pt-reg-foot { --d: 760ms; }
+
+/* reduced-motion：内容照旧完整呈现，只去掉位移与循环扫描 */
+@media (prefers-reduced-motion: reduce) {
+  .pt-reg-in,
+  .pt-reg-marks,
+  .pt-reg-exposure,
+  .pt-reg-watermark,
+  .pt-reg-cursor,
+  .pt-reg-live { animation: none !important; }
+  .pt-reg-in,
+  .pt-reg-marks { opacity: 1 !important; transform: none !important; }
+  .pt-reg-exposure { opacity: 0.35 !important; }
+  .pt-reg-cursor { opacity: 0.5 !important; }
 }
 
-/* 加载指示：一条发丝轨道 + 沿轨滑动的暗朱滑块 + mono 小标签。
-   挂在纸面上、不绑相位类——纸面在场即指示在场，所以冷启动 hydration
-   还没跑完时它就已经在转了（这正是用户最需要「还在加载」反馈的时刻）。
-   位置紧贴字标下方：字标在纸面竖直中心，此处偏移仅 20px，skew 位移可忽略 */
-.pt-loading {
-  position: absolute;
-  top: calc(50% + 20px);
-  left: calc(var(--veil-overflow) + 6vw);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.pt-loading-track {
-  position: relative;
-  width: 180px;
-  height: 1px;
-  overflow: hidden;
-  background: rgba(26, 26, 26, 0.12);
-}
-.pt-loading-bar {
-  position: absolute;
-  inset: 0;
-  width: 25%;
-  background: var(--diagonal-red);
-}
-.pt-loading-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(26, 26, 26, 0.4);
-  white-space: nowrap;
-}
-
-/* 首屏揭幕要在纸面下盖住整段图片加载（约 2s），10px / 45% 墨的字标与指示
-   在手机上几乎看不见，整屏会读成一张空白纸 —— 正是「看着白屏加载」的观感。
-   只把 intro 相位的尺度与对比度抬一档并水平居中。站内翻页已改用
-   .pt-impression 坐标图板，不再渲染这套字标 / 进度指示。
-   ⚠ .pt-sheet 有 skewX(-12deg)：字标放在纸面竖直中心，该处 skew 位移恒为 0，
-     但字形本身会跟着倾斜，所以子层要反向 skewX(12deg) 抵消。 */
-.pt-intro .pt-mark {
-  left: 50%;
-  transform: translate(-50%, -50%) skewX(12deg);
-  font-size: clamp(13px, 1.25vw, 18px);
-  letter-spacing: 0.26em;
-  color: color-mix(in srgb, var(--foreground) 66%, transparent);
-}
-.pt-intro .pt-loading {
-  left: 50%;
-  top: calc(50% + 34px);
-  transform: translateX(-50%) skewX(12deg);
-  gap: 14px;
-}
-.pt-intro .pt-loading-track {
-  width: clamp(180px, 20vw, 280px);
-  height: 2px;
-}
-.pt-intro .pt-loading-label {
-  font-size: 10px;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
-}
 @media (max-width: 640px) {
-  .pt-intro .pt-mark { font-size: 12px; letter-spacing: 0.2em; }
-  .pt-intro .pt-loading { top: calc(50% + 28px); gap: 10px; }
-  .pt-intro .pt-loading-track { width: 168px; }
+  .pt-reg-sheet { padding: 26px 22px 22px; }
+  .pt-reg-head { font-size: 8px; gap: 8px; letter-spacing: 0.12em; }
+  .pt-reg-head-kind { display: none; }
+  .pt-reg-head-meta { gap: 6px; }
+  .pt-reg-wordmark { font-size: clamp(48px, 14.5vw, 90px); letter-spacing: -0.075em; }
+  .pt-reg-vertical { display: none; }
+  .pt-reg-subline { font-size: 8px; letter-spacing: 0.12em; gap: 4px 12px; }
+  .pt-reg-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-reg-fact { padding: 8px 8px 8px 0; gap: 8px; }
+  .pt-reg-fact:nth-child(2) { border-right: 0; }
+  .pt-reg-fact-num { font-size: clamp(26px, 8vw, 42px); }
+  .pt-reg-fact-label { font-size: 7px; letter-spacing: 0.1em; }
+  .pt-reg-sheet { justify-content: space-between; }
+  .pt-reg-lower { grid-template-columns: 1fr; gap: 14px; flex: 0 0 auto; }
+  .pt-reg-colophon {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+  .pt-reg-projections { display: none; }
+  .pt-reg-colophon-foot { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pt-reg-seal { width: 54px; margin-bottom: 0; }
+  .pt-reg-site {
+    grid-template-columns: 22px minmax(0, auto) minmax(0, 1fr) 1fr;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+  .pt-reg-foot { font-size: 7px; gap: 8px; letter-spacing: 0.1em; }
+  .pt-reg-loading { display: none; }
+  .pt-reg-watermark {
+    top: 30%;
+    font-size: 46vw;
+    color: color-mix(in srgb, var(--foreground) 3%, transparent);
+  }
+  .pt-reg-axis { opacity: 0.45; }
+  .pt-reg-exposure { width: 14vw; opacity: 0.6; }
+  .pt-rule { background: color-mix(in srgb, var(--foreground) 18%, transparent); }
+  .pt-rule:not(.pt-rule-lead)::after { background: color-mix(in srgb, var(--foreground) 42%, transparent); }
+}
+
+/* 放行之后：内容层比纸底慢半拍剥离，让「校样被抽走」成为一次套印错位，
+   而不是整块纸齐刷刷平移。与 ptIntroLift 同为 760ms / 140ms 起手；
+   只作用于真实访客（ready 由 <head> 脚本写入），只动 transform / opacity。 */
+html[data-intro-ready="1"] .pt-reg-sheet {
+  animation: ptRegPeel 760ms var(--ease-wipe) 140ms both;
+}
+@keyframes ptRegPeel {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to { transform: translate3d(-4%, 0, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro-ready="1"] .pt-reg-sheet { animation: none !important; }
 }
 
 /* —— 图片加载过渡 —— */

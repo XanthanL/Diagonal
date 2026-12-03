@@ -376,6 +376,17 @@ export function legDuration(kind: OrbitLegKind): number {
   return LEG_MS[kind];
 }
 
+/**
+ * 起飞—巡航—降落的高度剖面：两端严格为 0（贴地起飞 / 贴地降落），中段是
+ * 平滑的爬升与下降。只作高度示意，不代表真实航时、巡航高度或航迹；
+ * 飞机本体尺寸恒定，变化的是轨迹、地面投影阴影与高度连线。
+ */
+export function flightAltitude(t: number): number {
+  if (t <= 0 || t >= 1) return 0;
+  const u = Math.max(0, Math.min(1, (t - 0.07) / 0.86));
+  return Math.pow(Math.sin(Math.PI * u), 0.78);
+}
+
 /** epoch → 时间刻度的 0..1 位置。 */
 export function epochAt(epoch: number, min: number, max: number): number {
   return clamp((epoch - min) / (max - min || 1), 0, 1);

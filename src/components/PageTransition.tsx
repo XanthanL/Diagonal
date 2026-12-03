@@ -38,8 +38,9 @@ function isAssetLink(pathname: string) {
  * 元数据前置、正交网格、零拟物装饰。
  *
  * ⚠ 首屏揭幕（intro 相位）是另一套：由 <head> 同步脚本 + CSS 动画独占，关联 hold /
- *    白屏修复 / getAnimations()。这里刻意一行不动、也不渲染新 DOM —— 语义上首屏是
- *    「揭幕」，页间是「压印」，动作不同但共用色板与字体。
+ *    白屏修复 / getAnimations()。本组件只渲染 IntroRegistrationSheet 的静态 SSR DOM，
+ *    不参与抬纸、不设定时器、不读语言状态 —— 语义上首屏是「校样曝光」，
+ *    页间是「压印」，动作不同但共用色板与字体。
  *
  * 独立子项目先播放盖幕动画，再整页跳转（phase 停在 cover）；
  * 从子项目返回时若命中 bfcache（pageshow.persisted），重放揭幕防止图板卡屏。
@@ -262,25 +263,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
                 : ""
         }`}
       >
-        {phase === "intro" && (
-        <div className="pt-carriage">
-          <div className="pt-sheet">
-            <span className="pt-mark">
-              {lang === "zh" ? "对角线计划 · DIAGONAL" : "DIAGONAL"}
-            </span>
-            {/* 加载指示：纯 CSS 滑动，hydration 还没跑完时它已经在转 */}
-            <span className="pt-loading">
-              <span className="pt-loading-track">
-                <span className="pt-loading-bar animate-atlasProgress" />
-              </span>
-              <span className="pt-loading-label">{lang === "zh" ? "加载中" : "Loading"}</span>
-            </span>
-          </div>
-          {/* 两条先行线：各跑在自己方向上的纸边之前，把对角母题变成转场的指针 */}
-          <div className="pt-rule" />
-          <div className="pt-rule pt-rule-lead" />
-        </div>
-        )}
+        {phase === "intro" && <IntroRegistrationSheet />}
         {phase !== "intro" && (
           <div className="pt-impression">
             <div className="pt-impression-sheet">
@@ -297,5 +280,151 @@ export function PageTransition({ children }: { children: ReactNode }) {
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * 首屏揭幕：登记校样 / REGISTRATION SHEET
+ *
+ * 旧版只有一行 10px 字标 + 一条假进度线，纸面盖住首屏的一两秒里整屏读成空白。
+ * 这里改成一张「正在曝光的档案校样」：12 列编辑网格、套印错位的巨型字标、
+ * 真实档案计数、沿线站点索引、印刷定位标记、0–100 刻度尺与匀速扫描游标。
+ *
+ * ⚠ 全部静态 SSR + 纯 CSS，不读 lang、不读状态、不设定时器 —— 揭幕由 <head>
+ *   同步脚本与 .pt-carriage 的 ptIntroLift 独占，hydration 迟到时纸面必须已经
+ *   完整可读。hold 只 paused carriage，内部扫描照常跑，加载期间画面是活的。
+ * ⚠ 只用 --foreground 的灰阶，不引入任何红色；数字全部取自站点真实数据，
+ *   不编造进度百分比（游标匀速往复表示「仍在进行」）。
+ */
+const REG_FACTS = [
+  { num: "266", en: "ARCHIVED ENTRIES", zh: "归档条目" },
+  { num: "19", en: "GEOGRAPHIC FIXES", zh: "地理定点" },
+  { num: "07", en: "FIELD SITES", zh: "工作站点" },
+  { num: "2024", en: "INITIATED", zh: "项目起始" },
+] as const;
+
+const REG_SITES = [
+  ["01", "HEGANG", "鹤岗"],
+  ["02", "HARBIN", "哈尔滨"],
+  ["03", "SHENYANG", "沈阳"],
+  ["04", "FUSHUN", "抚顺"],
+  ["05", "CHENGDU", "成都"],
+  ["06", "ZIGONG", "自贡"],
+  ["07", "CHONGQING", "重庆"],
+] as const;
+
+function IntroRegistrationSheet() {
+  return (
+    <div className="pt-carriage">
+      <div className="pt-reg-field" />
+      <div className="pt-reg-axis" />
+      <div className="pt-reg-exposure" />
+      <div className="pt-reg-watermark" aria-hidden="true">266</div>
+
+      <div className="pt-reg-sheet">
+        <header className="pt-reg-head pt-reg-in">
+          <span className="pt-reg-head-id">DIAGONAL<i>／</i>对角线计划</span>
+          <span className="pt-reg-head-kind">REGISTRATION SHEET <i>·</i> 登记校样</span>
+          <span className="pt-reg-head-meta">
+            NO. 001 <i>·</i> 2024— <i>·</i>
+            <em className="pt-reg-live" /> SYSTEM
+          </span>
+        </header>
+
+        <div className="pt-reg-title">
+          <div className="pt-reg-wordmark-wrap pt-reg-in">
+            <span className="pt-reg-wordmark">DIAGONAL</span>
+            {/* 套印错位：同一字标的空心副本，偏移几像素，是印刷校样的语言 */}
+            <span className="pt-reg-wordmark pt-reg-wordmark-ghost" aria-hidden="true">
+              DIAGONAL
+            </span>
+          </div>
+          <div className="pt-reg-subline pt-reg-in">
+            <span>ARCHIVE OF PERFORMANCE &amp; INTERDISCIPLINARY RESEARCH</span>
+            <span>行为艺术档案 <i>·</i> 跨学科研究</span>
+          </div>
+          <span className="pt-reg-vertical pt-reg-in">自东北至西南 · NE → SW</span>
+        </div>
+
+        <div className="pt-reg-matrix pt-reg-in">
+          {REG_FACTS.map((f) => (
+            <div className="pt-reg-fact" key={f.en}>
+              <span className="pt-reg-fact-num">{f.num}</span>
+              <span className="pt-reg-fact-label">
+                <b>{f.en}</b>
+                <i>{f.zh}</i>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-reg-lower">
+          <div className="pt-reg-index">
+            <div className="pt-reg-sites-head pt-reg-in">
+              FIELD SITES <i>·</i> 沿线站点 <em>07</em>
+            </div>
+            <ol className="pt-reg-sites">
+              {REG_SITES.map((s) => (
+                <li className="pt-reg-site pt-reg-in" key={s[1]}>
+                  <span className="pt-reg-site-no">{s[0]}</span>
+                  <span className="pt-reg-site-en">{s[1]}</span>
+                  <span className="pt-reg-site-zh">{s[2]}</span>
+                  <span className="pt-reg-site-dash" />
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="pt-reg-colophon pt-reg-in">
+            <div className="pt-reg-projections">
+              <div className="pt-reg-proj-head">FOUR PROJECTIONS <i>·</i> 四种投影</div>
+              <ol className="pt-reg-proj-list">
+                {[
+                  ["01", "INDEX", "坐标板"],
+                  ["02", "LEDGER", "台账"],
+                  ["03", "SPREAD", "图版"],
+                  ["04", "ORBIT", "夜航"],
+                ].map((p) => (
+                  <li className="pt-reg-proj" key={p[1]}>
+                    <span className="pt-reg-proj-no">{p[0]}</span>
+                    <span className="pt-reg-proj-en">{p[1]}</span>
+                    <span className="pt-reg-proj-zh">{p[2]}</span>
+                    <span className="pt-reg-site-dash" />
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="pt-reg-colophon-foot">
+              <div className="pt-reg-seal" aria-hidden="true"><span>45°</span></div>
+              <span>SHEET 01 / 01</span>
+              <div className="pt-reg-greyscale" aria-hidden="true">
+                <span /><span /><span /><span /><span /><span />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer className="pt-reg-foot pt-reg-in">
+          <span className="pt-reg-state">
+            <em className="pt-reg-live" /> CALIBRATING <i>/</i> 校准中
+          </span>
+          <span className="pt-reg-scale"><span className="pt-reg-cursor" /></span>
+          <span className="pt-reg-loading">LOADING <i>·</i> 正在载入首屏图版</span>
+        </footer>
+      </div>
+
+      <div className="pt-reg-marks" aria-hidden="true">
+        <span className="pt-reg-crop pt-reg-crop-tl" />
+        <span className="pt-reg-crop pt-reg-crop-tr" />
+        <span className="pt-reg-crop pt-reg-crop-bl" />
+        <span className="pt-reg-crop pt-reg-crop-br" />
+        <span className="pt-reg-target pt-reg-target-l" />
+        <span className="pt-reg-target pt-reg-target-r" />
+      </div>
+
+      {/* 两条先行线：各领先自己方向上的纸边，把对角母题变成揭幕的指针 */}
+      <div className="pt-rule" />
+      <div className="pt-rule pt-rule-lead" />
+    </div>
   );
 }

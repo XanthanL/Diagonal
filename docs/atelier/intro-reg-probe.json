@@ -1,0 +1,278 @@
+{
+  "at": "2026-12-03T06:25:22.540Z",
+  "total": 54,
+  "passed": 54,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "桌面 1440: 校样层存在",
+      "pass": true,
+      "detail": "hasSheet=true"
+    },
+    {
+      "name": "桌面: 内容元素 ≥ 60",
+      "pass": true,
+      "detail": "elCount=124"
+    },
+    {
+      "name": "桌面: 版面文本 ≥ 300 字符",
+      "pass": true,
+      "detail": "textLen=508"
+    },
+    {
+      "name": "桌面: 巨型字标 DIAGONAL",
+      "pass": true,
+      "detail": "DIAGONAL"
+    },
+    {
+      "name": "桌面: 字标 ≥ 120px",
+      "pass": true,
+      "detail": "fontSize=194.4"
+    },
+    {
+      "name": "桌面: 套印空心副本 1px",
+      "pass": true,
+      "detail": "1px"
+    },
+    {
+      "name": "桌面: 真实数据矩阵 266/19/07/2024",
+      "pass": true,
+      "detail": "[\"266\",\"19\",\"07\",\"2024\"]"
+    },
+    {
+      "name": "桌面: 7 站点索引",
+      "pass": true,
+      "detail": "count=7"
+    },
+    {
+      "name": "桌面: 站点逐行不重叠且已入场",
+      "pass": true,
+      "detail": "[[472.75,\"1\"],[498.75,\"1\"],[524.75,\"1\"],[550.75,\"1\"],[576.75,\"1\"],[602.75,\"1\"],[628.75,\"1\"]]"
+    },
+    {
+      "name": "桌面: 站点含鹤岗/自贡/重庆",
+      "pass": true,
+      "detail": "01 HEGANG 鹤岗 | 02 HARBIN 哈尔滨 | 03 SHENYANG 沈阳 | 04 FUSHUN 抚顺 | 05 CHENGDU 成都 | 06 ZIGONG 自贡 | 07 CHONGQING 重庆"
+    },
+    {
+      "name": "桌面: 中英双语并置",
+      "pass": true,
+      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 NO. 001 · 2024— · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFORMANCE & INTERDISCIPLINARY RESEARCH 行为艺术档案 · 跨学科研究 自东北至西南 · "
+    },
+    {
+      "name": "桌面: 灰阶条 6 级且互不相同",
+      "pass": true,
+      "detail": "[\"color(srgb 0 0 0 / 0)\",\"color(srgb 0.101961 0.101961 0.101961 / 0.18)\",\"color(srgb 0.101961 0.101961 0.101961 / 0.36)\",\"color(srgb 0.101961 0.101961 0.101961 / 0.54)\",\"color(srgb 0.101961 0.101961 0.101961 / 0.72)\",\"color(srgb 0.101961 0.101961 0.101961 / 0.9)\"]"
+    },
+    {
+      "name": "桌面: 印刷标记 4 裁切 + 2 靶心",
+      "pass": true,
+      "detail": "4/2"
+    },
+    {
+      "name": "桌面: 曝光带匀速循环",
+      "pass": true,
+      "detail": "{\"name\":\"ptRegExposure\",\"iter\":\"infinite\"}"
+    },
+    {
+      "name": "桌面: 刻度游标匀速扫描",
+      "pass": true,
+      "detail": "{\"name\":\"ptRegScan\"}"
+    },
+    {
+      "name": "桌面: 分区错峰入场已完成",
+      "pass": true,
+      "detail": "{\"name\":\"ptRegIn\",\"opacity\":\"1\"}"
+    },
+    {
+      "name": "桌面: 零横向溢出",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "桌面: 字标不出血",
+      "pass": true,
+      "detail": "{\"x\":60.46875,\"y\":103.953125,\"w\":921.359375,\"h\":159.40625,\"right\":981.828125,\"bottom\":263.359375}"
+    },
+    {
+      "name": "桌面: 版面纵向覆盖 ≥ 70%",
+      "pass": true,
+      "detail": "spread=810.7 innerH=900"
+    },
+    {
+      "name": "桌面: 关键分区自上而下有序",
+      "pass": true,
+      "detail": "{\"head\":{\"x\":60.46875,\"y\":48.953125,\"w\":1319.0625,\"h\":28,\"right\":1379.53125,\"bottom\":76.953125},\"title\":{\"x\":60.46875,\"y\":103.953125,\"w\":1319.0625,\"h\":190.90625,\"right\":1379.53125,\"bottom\":294.859375},\"matrix\":{\"x\":60.46875,\"y\":321.859375,\"w\":1319.0625,\"h\":103,\"right\":1379.53125,\"bottom\":424.859375},\"lower\":{\"x\":60.46875,\"y\":448.25,\"w\":1319.0625,\"h\":363.34375,\"right\":1379.53125,\"bottom\":811.59375},\"foot\":{\"x\":60.46875,\"y\":833.1875,\"w\":1319.0625,\"h\":26.5,\"right\":1379.53125,\"bottom\":859.6875},\"wordmark\":{\"x\":60.46875,\"y\":103.953125,\"w\":921.359375,\"h\":159.40625,\"right\":981.828125,\"bottom\":263.359375},\"seal\":{\"x\":822.59375,\"y\":621.5,\"w\":129.59375,\"h\":129.59375,\"right\":952.1875,\"bottom\":751.09375}}"
+    },
+    {
+      "name": "桌面: 无任何红色 UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "桌面: 右栏四种投影索引 4 行",
+      "pass": true,
+      "detail": "{\"n\":4,\"text\":\"FOUR PROJECTIONS · 四种投影\\n01\\nINDEX\\n坐标板\\n02\\nLEDGER\\n台账\\n03\\nSPREAD\\n图版\\n04\\nORBIT\\n夜航\"}"
+    },
+    {
+      "name": "桌面: 无 page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: 零横向溢出",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "mobile-390: 校样层与 7 站点俱在",
+      "pass": true,
+      "detail": "true/7"
+    },
+    {
+      "name": "mobile-390: 字标适配手机",
+      "pass": true,
+      "detail": "fontSize=56.55"
+    },
+    {
+      "name": "mobile-390: 字标不出血",
+      "pass": true,
+      "detail": "{\"x\":22,\"y\":127.234375,\"w\":272.546875,\"h\":46.359375,\"right\":294.546875,\"bottom\":173.59375}"
+    },
+    {
+      "name": "mobile-390: 站点全部落在视口内",
+      "pass": true,
+      "detail": "[[511.828125,19],[530.828125,19],[549.828125,19],[568.828125,19],[587.828125,19],[606.828125,19],[625.828125,19]]"
+    },
+    {
+      "name": "mobile-390: 报头/尺规不重叠",
+      "pass": true,
+      "detail": "51/797"
+    },
+    {
+      "name": "mobile-390: 无红色 UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: 无 page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-375: 零横向溢出",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "mobile-375: 校样层与 7 站点俱在",
+      "pass": true,
+      "detail": "true/7"
+    },
+    {
+      "name": "mobile-375: 字标适配手机",
+      "pass": true,
+      "detail": "fontSize=54.375"
+    },
+    {
+      "name": "mobile-375: 字标不出血",
+      "pass": true,
+      "detail": "{\"x\":22,\"y\":82.796875,\"w\":262.03125,\"h\":44.578125,\"right\":284.03125,\"bottom\":127.375}"
+    },
+    {
+      "name": "mobile-375: 站点全部落在视口内",
+      "pass": true,
+      "detail": "[[378.203125,19],[397.203125,19],[416.203125,19],[435.203125,19],[454.203125,19],[473.203125,19],[492.203125,19]]"
+    },
+    {
+      "name": "mobile-375: 报头/尺规不重叠",
+      "pass": true,
+      "detail": "51/620"
+    },
+    {
+      "name": "mobile-375: 无红色 UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-375: 无 page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "草木主题: 无红色 UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "EN localStorage: 揭幕仍双语",
+      "pass": true,
+      "detail": "DIAGONAL／对角线计划 REGISTRATION SHEET · 登记校样 NO. 001 · 2024— · SYSTEM DIAGONAL DIAGONAL ARCHIVE OF PERFO"
+    },
+    {
+      "name": "reduced-motion: 入场动画关闭",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "reduced-motion: 内容全部可见",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "reduced-motion: 游标停止扫描",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "reduced-motion: 版面密度不变",
+      "pass": true,
+      "detail": "124/7"
+    },
+    {
+      "name": "真实访客: 冷启动先 hold 盖满",
+      "pass": true,
+      "detail": "{\"hold\":true,\"ready\":null}"
+    },
+    {
+      "name": "真实访客: MIN 后放行抬纸",
+      "pass": true,
+      "detail": "{\"hold\":false,\"ready\":\"1\",\"dur\":\"0.76s\",\"iter\":\"1\",\"peel\":\"ptRegPeel\"}"
+    },
+    {
+      "name": "真实访客: 放行后曝光切单次 760ms",
+      "pass": true,
+      "detail": "0.76s/1"
+    },
+    {
+      "name": "真实访客: 内容层错拍剥离",
+      "pass": true,
+      "detail": "ptRegPeel"
+    },
+    {
+      "name": "正常访问: 揭幕完成落到 idle",
+      "pass": true,
+      "detail": "{\"nav\":\"idle\",\"overlayClass\":\"page-transition-overlay \",\"heroText\":\"DIA\\nGONAL\\nPROJECT STATUS: ACTIVE\\n\\nThe Diagonal, which originated from the body f\"}"
+    },
+    {
+      "name": "正常访问: 首页正文已呈现",
+      "pass": true,
+      "detail": "DIA\nGONAL\nPROJECT STATUS: ACTIVE\n\nThe Diagonal, which originated from the body f"
+    },
+    {
+      "name": "正常访问: 无 page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "页间转场: 仍在 cover 相位",
+      "pass": true,
+      "detail": "{\"clicked\":true,\"nav\":\"cover\",\"impression\":true}"
+    },
+    {
+      "name": "页间转场: IMPRESSION 图板出现",
+      "pass": true,
+      "detail": "true"
+    }
+  ]
+}

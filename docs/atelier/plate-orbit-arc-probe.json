@@ -1,0 +1,117 @@
+{
+  "at": "2026-12-03T06:31:40.630Z",
+  "departAt": 6,
+  "crop": {
+    "left": 200,
+    "top": 70,
+    "width": 360,
+    "height": 280
+  },
+  "stats": [
+    {
+      "frame": 0,
+      "warm": 271,
+      "cx": 145.5
+    },
+    {
+      "frame": 1,
+      "warm": 270,
+      "cx": 145.2
+    },
+    {
+      "frame": 2,
+      "warm": 269,
+      "cx": 145.2
+    },
+    {
+      "frame": 3,
+      "warm": 270,
+      "cx": 145
+    },
+    {
+      "frame": 4,
+      "warm": 258,
+      "cx": 145.4
+    },
+    {
+      "frame": 5,
+      "warm": 255,
+      "cx": 145.5
+    },
+    {
+      "frame": 6,
+      "warm": 297,
+      "cx": 143.9
+    },
+    {
+      "frame": 7,
+      "warm": 200,
+      "cx": 185.5
+    },
+    {
+      "frame": 8,
+      "warm": 249,
+      "cx": 182.6
+    },
+    {
+      "frame": 9,
+      "warm": 306,
+      "cx": 181.9
+    },
+    {
+      "frame": 10,
+      "warm": 335,
+      "cx": 184.2
+    },
+    {
+      "frame": 11,
+      "warm": 362,
+      "cx": 188.2
+    },
+    {
+      "frame": 12,
+      "warm": 395,
+      "cx": 192.5
+    },
+    {
+      "frame": 13,
+      "warm": 441,
+      "cx": 199
+    },
+    {
+      "frame": 14,
+      "warm": 541,
+      "cx": 208.9
+    },
+    {
+      "frame": 15,
+      "warm": 206,
+      "cx": 188.7
+    }
+  ],
+  "checks": [
+    {
+      "name": "弧线随播放逐段点亮（峰值暖色像素显著高于首帧）",
+      "pass": true,
+      "detail": {
+        "first": 271,
+        "peak": 541,
+        "peakFrame": 14
+      }
+    },
+    {
+      "name": "轨迹质心向落点方向移动",
+      "pass": true,
+      "detail": {
+        "first": 145.5,
+        "peak": 208.9
+      }
+    },
+    {
+      "name": "帧序列存在连续变化",
+      "pass": true,
+      "detail": 15
+    }
+  ],
+  "failed": 0
+}

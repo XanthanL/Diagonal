@@ -1,0 +1,505 @@
+{
+  "base": "http://127.0.0.1:3117",
+  "errors": [],
+  "checks": [
+    {
+      "name": "巨型 019 已删除",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "视图 1/2/3/4 数字已删除",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "航次 003/019 编号已删除",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "航次栏无数字、仍有顺序标签",
+      "pass": true,
+      "detail": "航次\n停留"
+    },
+    {
+      "name": "四类视图顺序保留 INDEX→LEDGER→SPREAD→ORBIT",
+      "pass": true,
+      "detail": [
+        "INDEX\n坐标板",
+        "LEDGER\n台账",
+        "SPREAD\n图版",
+        "ORBIT\n夜航"
+      ]
+    },
+    {
+      "name": "视图标签不再以数字开头",
+      "pass": true,
+      "detail": [
+        "INDEX\n坐标板",
+        "LEDGER\n台账",
+        "SPREAD\n图版",
+        "ORBIT\n夜航"
+      ]
+    },
+    {
+      "name": "页面文本里没有 019 / 003 流水号",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "右栏元数据改用真实档案短码",
+      "pass": true,
+      "detail": [
+        "2026.03.19 21:52",
+        "自贡 → 自贡",
+        "29.3N, 104.7E",
+        "01"
+      ]
+    },
+    {
+      "name": "升降弧线注明非真实航迹",
+      "pass": true,
+      "detail": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段"
+    },
+    {
+      "name": "桌面零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "观测窗为可抓取手势",
+      "pass": true,
+      "detail": {
+        "cursor": "grab",
+        "touch": "pan-y",
+        "panning": false
+      }
+    },
+    {
+      "name": "时间尺为可拖动 slider",
+      "pass": true,
+      "detail": {
+        "role": "slider",
+        "tab": "0",
+        "value": 72,
+        "text": "2026.03.19",
+        "label": "时间刻度 · 按真实发布时间",
+        "cursor": "ew-resize",
+        "touch": "none",
+        "w": 781
+      }
+    },
+    {
+      "name": "播放已暂停（画布进入稳定态）",
+      "pass": true,
+      "detail": "播放"
+    },
+    {
+      "name": "拖动过程进入 is-panning 态",
+      "pass": true,
+      "detail": {
+        "cursor": "grabbing",
+        "touch": "pan-y",
+        "panning": true
+      }
+    },
+    {
+      "name": "按住拖动确实改变了地图取景",
+      "pass": true,
+      "detail": {
+        "before": 3825327203,
+        "after": 1810105199
+      }
+    },
+    {
+      "name": "双击回到初始取景（像素指纹一致）",
+      "pass": true,
+      "detail": {
+        "before": 3825327203,
+        "panned": 1810105199,
+        "reset": 3825327203
+      }
+    },
+    {
+      "name": "AUTO 同时复位倍率与平移",
+      "pass": true,
+      "detail": {
+        "panned": 559419255,
+        "auto": 3825327203,
+        "before": 3825327203
+      }
+    },
+    {
+      "name": "拖到时间尺右端 aria-valuenow = 100",
+      "pass": true,
+      "detail": {
+        "role": "slider",
+        "tab": "0",
+        "value": 100,
+        "text": "2026.11.04",
+        "label": "时间刻度 · 按真实发布时间",
+        "cursor": "ew-resize",
+        "touch": "none",
+        "w": 781
+      }
+    },
+    {
+      "name": "拖动自选改变了右栏记录",
+      "pass": true,
+      "detail": {
+        "from": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
+        "to": "《旅行的艺术》沙龙分享会——“旅行、生活与艺术”系列活动第一期"
+      }
+    },
+    {
+      "name": "时间游标确实右移",
+      "pass": true,
+      "detail": {
+        "before": 550.9,
+        "after": 751.8
+      }
+    },
+    {
+      "name": "拖回左端 aria-valuenow = 0",
+      "pass": true,
+      "detail": {
+        "role": "slider",
+        "tab": "0",
+        "value": 0,
+        "text": "2024.08.10",
+        "label": "时间刻度 · 按真实发布时间",
+        "cursor": "ew-resize",
+        "touch": "none",
+        "w": 781
+      }
+    },
+    {
+      "name": "时间游标确实左移",
+      "pass": true,
+      "detail": {
+        "right": 751.8,
+        "left": 22.5
+      }
+    },
+    {
+      "name": "焦点在刻度尺时 End 跳到末端",
+      "pass": true
+    },
+    {
+      "name": "焦点在刻度尺时 Home 跳到起点",
+      "pass": true
+    },
+    {
+      "name": "能定位到真实起飞航次",
+      "pass": true,
+      "detail": {
+        "departAt": 6,
+        "v0": 74
+      }
+    },
+    {
+      "name": "中段进度仍属于该起飞航次",
+      "pass": true,
+      "detail": "起飞"
+    },
+    {
+      "name": "升降弧线随进度绘制（画布明显变化）",
+      "pass": true,
+      "detail": {
+        "takeoff": 1259232736,
+        "mid": 3078749449,
+        "warmBefore": 454,
+        "warmMid": 456
+      }
+    },
+    {
+      "name": "空中轨迹带来额外暖色像素",
+      "pass": true,
+      "detail": {
+        "takeoff": 454,
+        "mid": 456
+      }
+    },
+    {
+      "name": "点击 INDEX 可切回坐标板",
+      "pass": true
+    },
+    {
+      "name": "键盘 4 仍能切到 ORBIT（数字不再显示但快捷键保留）",
+      "pass": true
+    },
+    {
+      "name": "AUTO 缩放仍生效",
+      "pass": true,
+      "detail": "×2.3"
+    },
+    {
+      "name": "英文：航次栏无数字",
+      "pass": true,
+      "detail": "LEG\nARRIVE"
+    },
+    {
+      "name": "英文：升降说明",
+      "pass": true,
+      "detail": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg"
+    },
+    {
+      "name": "英文：时间尺 aria-label",
+      "pass": true,
+      "detail": "TIME SCALE · ACTUAL PUBLICATION TIME"
+    },
+    {
+      "name": "英文：零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "390px 零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "390px 时间尺命中区存在",
+      "pass": true,
+      "detail": 356
+    },
+    {
+      "name": "390px 无巨型编号",
+      "pass": true,
+      "detail": {
+        "n": 0,
+        "k": 0
+      }
+    },
+    {
+      "name": "375px 零横向溢出",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "375px 时间尺命中区存在",
+      "pass": true,
+      "detail": 341
+    },
+    {
+      "name": "375px 无巨型编号",
+      "pass": true,
+      "detail": {
+        "n": 0,
+        "k": 0
+      }
+    },
+    {
+      "name": "无 page error",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "fails": [],
+  "initial": {
+    "view": "orbit",
+    "numeral": 0,
+    "viewKeys": 0,
+    "legNums": 0,
+    "legText": "航次\n停留",
+    "legState": "停留",
+    "views": [
+      "INDEX\n坐标板",
+      "LEDGER\n台账",
+      "SPREAD\n图版",
+      "ORBIT\n夜航"
+    ],
+    "rootText": "D/\nPLATE 0\n对角线计划 · 归档记录的四种投影\nEN\n返回主站 ↗\nTENGCHONG\nINDEX\nHEIHE\n图版零号\n\n266 条归档记录 · 2024—2026 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n×2.3\n自动取景\n基准线 · 胡焕庸线 1935 · 腾冲—黑河大圆\n定点 19 · 无定点 247\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n速度 ×1\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n滚轮 / + − 调整倍率 · 0 回到自动取景并复位\n\n247 条线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · 266 条记录 · TENGCHONG 98.5E / HEIHE 127.5E\n\nDIAGONAL · PLATE 0\n数字键切视图 · ← → 换版 / 换航次 · Esc 回坐标板\n266 条记录",
+    "scrub": {
+      "role": "slider",
+      "tab": "0",
+      "value": 72,
+      "text": "2026.03.19",
+      "label": "时间刻度 · 按真实发布时间",
+      "cursor": "ew-resize",
+      "touch": "none",
+      "w": 781
+    },
+    "wrap": {
+      "cursor": "grab",
+      "touch": "pan-y",
+      "panning": false
+    },
+    "metaIds": [
+      "2026.03.19 21:52",
+      "自贡 → 自贡",
+      "29.3N, 104.7E",
+      "01"
+    ],
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
+    "autoOn": true,
+    "zoom": "×2.3",
+    "playLabel": "暂停",
+    "overflow": 0,
+    "canvas": {
+      "x": 97,
+      "y": 192.5,
+      "w": 783,
+      "h": 489
+    }
+  },
+  "en": {
+    "view": "orbit",
+    "numeral": 0,
+    "viewKeys": 0,
+    "legNums": 0,
+    "legText": "LEG\nARRIVE",
+    "legState": "ARRIVE",
+    "views": [
+      "INDEX\nCoordinate board",
+      "LEDGER\nLedger",
+      "SPREAD\nSpread",
+      "ORBIT\nNight pass",
+      "INDEX\n坐标板",
+      "LEDGER\n台账",
+      "SPREAD\n图版",
+      "ORBIT\n夜航"
+    ],
+    "rootText": "D/\nPLATE 0\nDiagonal · four projections of the same archive\n中\nBack to site ↗\nTENGCHONG\nINDEX\nHEIHE\nPLATE ZERO\n\n266 archive records · 2024—2026 · Zigong / Chengdu / Shanghai / Online\n\nINDEX\nCoordinate board\nLEDGER\nLedger\nSPREAD\nSpread\nORBIT\nNight pass\nOBSERVATION WINDOW · CHINA, NIGHT SIDE\nProcedural shading · simplified province lines, not a standard map\nZOOM\n−\n+\n×2.3\nAUTO FIT\nBASE LINE · HU HUANYONG, 1935 · TENGCHONG—HEIHE GREAT CIRCLE\n19 FIXED · 247 NO FIX\nLEG\nARRIVE\nDATE\n2026.02.16 08:45\nSTATION\nZigong\nCOORDS\n29.3N, 104.7E\nRECORD\nOC1\nOpen Call | The Salt of Life 1.0: Zigong Salt Culture Research & Creation Residency\nRead full text →\n← Previous leg\nPAUSE\nNext leg →\nSPEED ×1\n\nDrag to pan · double-click to recenter · drag the time scale to pick a moment\n\nScroll or + / − to zoom · 0 returns to auto fit and recenters\n\n247 online records have no coordinates and are not plotted on the globe\n\nWarm lamps mark reference cities · ringed marks are archive fixes\n\nClimb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg\n\nTIME SCALE · ACTUAL PUBLICATION TIME · 266 records · TENGCHONG 98.5E / HEIHE 127.5E\n\nDIAGONAL · PLATE 0\nNumber keys switch view · ← → change plate / leg · Esc back to board\n266 records",
+    "scrub": {
+      "role": "slider",
+      "tab": "0",
+      "value": 68,
+      "text": "2026.02.16",
+      "label": "TIME SCALE · ACTUAL PUBLICATION TIME",
+      "cursor": "ew-resize",
+      "touch": "none",
+      "w": 781
+    },
+    "wrap": {
+      "cursor": "grab",
+      "touch": "pan-y",
+      "panning": false
+    },
+    "metaIds": [
+      "2026.02.16 08:45",
+      "Zigong",
+      "29.3N, 104.7E",
+      "OC1",
+      "2026.03.19 21:52",
+      "自贡 → 自贡",
+      "29.3N, 104.7E",
+      "01"
+    ],
+    "flightNote": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg",
+    "title": "Open Call | The Salt of Life 1.0: Zigong Salt Culture Research & Creation Residency",
+    "autoOn": true,
+    "zoom": "×2.3",
+    "playLabel": "PAUSE",
+    "overflow": 0,
+    "canvas": {
+      "x": 97,
+      "y": 192.5,
+      "w": 783,
+      "h": 489
+    }
+  },
+  "mobile390": {
+    "view": "orbit",
+    "numeral": 0,
+    "viewKeys": 0,
+    "legNums": 0,
+    "legText": "航次\n停留",
+    "legState": "停留",
+    "views": [
+      "INDEX\n坐标板",
+      "LEDGER\n台账",
+      "SPREAD\n图版",
+      "ORBIT\n夜航"
+    ],
+    "rootText": "D/\nPLATE 0\nEN\n返回主站 ↗\n图版零号\n\n266 条归档记录 · 2024—2026 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n×1.9\n自动取景\n基准线 · 胡焕庸线 1935 · 腾冲—黑河大圆\n定点 19 · 无定点 247\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n速度 ×1\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n247 条线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · 266 条记录 · TENGCHONG 98.5E / HEIHE 127.5E\n\nDIAGONAL · PLATE 0\n266 条记录",
+    "scrub": {
+      "role": "slider",
+      "tab": "0",
+      "value": 72,
+      "text": "2026.03.19",
+      "label": "时间刻度 · 按真实发布时间",
+      "cursor": "ew-resize",
+      "touch": "none",
+      "w": 356
+    },
+    "wrap": {
+      "cursor": "grab",
+      "touch": "pan-y",
+      "panning": false
+    },
+    "metaIds": [
+      "2026.03.19 21:52",
+      "自贡 → 自贡",
+      "29.3N, 104.7E",
+      "01"
+    ],
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
+    "autoOn": true,
+    "zoom": "×1.9",
+    "playLabel": "暂停",
+    "overflow": 0,
+    "canvas": {
+      "x": 17,
+      "y": 281.4375,
+      "w": 358,
+      "h": 358
+    }
+  },
+  "mobile375": {
+    "view": "orbit",
+    "numeral": 0,
+    "viewKeys": 0,
+    "legNums": 0,
+    "legText": "航次\n停留",
+    "legState": "停留",
+    "views": [
+      "INDEX\n坐标板",
+      "LEDGER\n台账",
+      "SPREAD\n图版",
+      "ORBIT\n夜航"
+    ],
+    "rootText": "D/\nPLATE 0\nEN\n返回主站 ↗\n图版零号\n\n266 条归档记录 · 2024—2026 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n×1.9\n自动取景\n基准线 · 胡焕庸线 1935 · 腾冲—黑河大圆\n定点 19 · 无定点 247\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n速度 ×1\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n247 条线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · 266 条记录 · TENGCHONG 98.5E / HEIHE 127.5E\n\nDIAGONAL · PLATE 0\n266 条记录",
+    "scrub": {
+      "role": "slider",
+      "tab": "0",
+      "value": 72,
+      "text": "2026.03.19",
+      "label": "时间刻度 · 按真实发布时间",
+      "cursor": "ew-resize",
+      "touch": "none",
+      "w": 341
+    },
+    "wrap": {
+      "cursor": "grab",
+      "touch": "pan-y",
+      "panning": false
+    },
+    "metaIds": [
+      "2026.03.19 21:52",
+      "自贡 → 自贡",
+      "29.3N, 104.7E",
+      "01"
+    ],
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
+    "autoOn": true,
+    "zoom": "×1.9",
+    "playLabel": "暂停",
+    "overflow": 0,
+    "canvas": {
+      "x": 17,
+      "y": 281.4375,
+      "w": 343,
+      "h": 343
+    }
+  },
+  "summary": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0
+  }
+}

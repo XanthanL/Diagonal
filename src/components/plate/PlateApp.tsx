@@ -46,7 +46,6 @@ const pctY = (y: number) => `${(y / PLOT.H) * 100}%`;
 function MetaList({ r, lang }: { r: PlateRecord; lang: PlateLang }) {
   const c = COPY[lang];
   const rows: [string, string][] = [
-    [c.seq, pad3(r.seq)],
     [c.date, r.year],
     [c.coords, r.coordinates || "—"],
     [c.place, `${recordCity(r, lang)} · ${r.code}`],
@@ -250,7 +249,7 @@ function IndexBoard({
         </div>
         {board.records.map((r) => (
           <button type="button" className="plate-mobile-row" key={r.id} onClick={() => onOpen(r.id)}>
-            <span className="plate-mono">{pad3(r.seq)} · {r.year.slice(0, 10)} · {r.code}</span>
+            <span className="plate-mono">{r.year.slice(0, 10)} · {r.short}</span>
             <span>{recordTitle(r, lang)}</span>
           </button>
         ))}
@@ -288,8 +287,8 @@ function Ledger({
   return (
     <section className="plate-ledger" aria-label={c.ledger}>
       <div className="plate-ledger-head plate-mono">
-        <button type="button" onClick={() => onOrder("desc")} data-on={order === "desc"}>{c.seq} ↓</button>
-        <button type="button" onClick={() => onOrder("asc")} data-on={order === "asc"}>{c.date} ↑</button>
+        <button type="button" onClick={() => onOrder("desc")} data-on={order === "desc"}>{c.orderDesc}</button>
+        <button type="button" onClick={() => onOrder("asc")} data-on={order === "asc"}>{c.orderAsc}</button>
         <button type="button" onClick={() => onOrder("place")} data-on={order === "place"}>{c.place}</button>
         <span>{c.medium}</span>
         <span className="plate-ledger-title-col">{c.records} · {board.total}</span>
@@ -298,7 +297,7 @@ function Ledger({
       <div className="plate-ledger-rows">
         {rows.map((r) => (
           <button type="button" className="plate-ledger-row" key={r.id} onClick={() => onOpen(r.id)}>
-            <span className="plate-mono">{pad3(r.seq)}</span>
+            <span className="plate-mono">{r.short}</span>
             <span className="plate-mono">{r.year.slice(0, 10)}</span>
             <span className="plate-mono">{recordCity(r, lang)} · {r.code}</span>
             <span className="plate-mono">{c.type[r.type] || r.type}</span>
@@ -356,7 +355,7 @@ function Spread({
           <div className="plate-spread-missing plate-mono">{c.missing}</div>
         )}
         <figcaption className="plate-mono">
-          {pad3(r.seq)} · {recordCity(r, lang)} · {r.year.slice(0, 10)} · {r.coordinates}
+          {recordCity(r, lang)} · {r.year.slice(0, 10)} · {r.coordinates}
         </figcaption>
       </figure>
 
@@ -447,15 +446,6 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
     return () => window.removeEventListener("keydown", onKey);
   }, [changeView, backToIndex, shift, view]);
 
-  const numeral =
-    view === "spread" && active
-      ? pad3(active.seq)
-      : view === "ledger"
-        ? pad3(board.total)
-        : view === "orbit"
-          ? pad3(orbit.fixCount)
-          : "000";
-
   return (
     <div className="plate-root" data-view={view}>
       <div className="plate-shell">
@@ -482,20 +472,18 @@ export function PlateApp({ board, orbit }: { board: PlateBoard; orbit: OrbitMode
 
           <main className="plate-main">
             <div className="plate-masthead">
-              <div className="plate-numeral plate-mono">{numeral}</div>
               <div className="plate-mast-meta">
                 <div className="plate-mast-title">{t.plate}</div>
                 <p className="plate-mast-summary plate-mono">{t.summary}</p>
               </div>
               <nav className="plate-views plate-mono" aria-label="views">
-                {VIEWS.map((v, i) => (
+                {VIEWS.map((v) => (
                   <button
                     type="button"
                     key={v}
                     onClick={() => changeView(v)}
                     data-on={view === v}
                   >
-                    <span className="plate-view-key">{i + 1}</span>
                     <span>{viewText[v][0]}</span>
                     <span className="plate-view-zh">{viewText[v][1]}</span>
                   </button>

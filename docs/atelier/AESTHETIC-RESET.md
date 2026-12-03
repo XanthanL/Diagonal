@@ -371,3 +371,39 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 | 无点阵 | `1×` 仍是完整地球（左上角退回深空），头部文案改为「程序化光照示意 · 省界为简化线，非标准地图」 |
 
 证据图：`orbit-3d-local.webp`（默认局部）、`orbit-3d-global.webp`（`1×`）、`orbit-3d-max.webp`（`6×`）、`orbit-3d-mobile.webp`（390px）。**本阶段依然没有生成任何 AI 图片。**
+
+### 12.13 首屏揭幕改为「登记校样」（次日上午追加）
+
+用户对着旧揭幕截图说「别做得那么简陋？需要强烈丰富内容，创新格式，有当代先锋艺术感」。旧版是一行字标 + 一条进度线，信息量太少；新版不是「加装饰」，而是把首屏改成一张**印刷登记校样 / registration sheet**：访客在 hydration 之前看到的就是一整版正在校准的出版物图版。
+
+**格式。** 12 列基线网格上分区错峰入场：顶部报头（`DIAGONAL／对角线计划` · `REGISTRATION SHEET · 登记校样` · `NO. 001 · 2024—` · SYSTEM）→ 194px 巨型 `DIAGONAL` 字标 + 1px 空心套印副本 → 副题与竖排「自东北至西南 · NE → SW」→ 真实数据矩阵 `266 归档条目 / 19 地理定点 / 07 田野站点 / 2024 起始年` → 左下 7 个站点索引（鹤岗 / 哈尔滨 / 沈阳 / 抚顺 / 成都 / 自贡 / 重庆）→ 右栏 `FOUR PROJECTIONS · 四种投影` 与 45° 印章、6 级灰阶条 → 底部 `CALIBRATING / 校准中` 与页脚尺规。外加 4 个裁切角标、2 个靶心、匀速曝光带、扫描游标、对角构造轴与淡 `266` 水印。实测桌面 124 个内容元素 / 508 字符 / 纵向覆盖 810.7px（视口 900px 的 90%），不再是上半屏一条线、下半屏留白。
+
+**动效。** 依旧遵守「CSS 独占揭幕、JS 只摘 class」：`<head>` 同步脚本用 `data-intro-hold` 把 `ptIntroLift` 停在盖满帧，放行后先由 `ptRegIn` 分区错拍显现，再由 `ptRegPeel` 让**内容层比纸底慢半拍剥离**——这是套印错位，不是整页淡出。曝光带在 hold 期间无限循环，放行后切成单次 760ms 与纸面抬开同步；`prefers-reduced-motion` 关掉全部入场与扫描、内容保持全可见。双语是 SSR 静态并置，不读 `lang`、不依赖 hydration，EN `localStorage` 下揭幕仍是同一张双语校样。
+
+**移动端。** 390 / 375px 整版均分，字标收到 56.55 / 54.38px 且不出血，7 个站点全部落在视口内，报头与尺规不重叠；窄屏把曝光带与淡水印压低，避免抢掉字标。
+
+> 校样右上角的 `NO. 001` 是**印刷张次标记**，不是档案流水编号；与 12.14 删除的 PLATE 流水号不是同一套编号体系。
+
+**验收（生产静态导出 `out/`，本地静态服务 3107）**：`intro-reg-probe.json` 为 54 项断言原始输出，全 PASS、零 page error。验的是「hydration 之前访客真正看到的那张纸」——拦掉外部 bundle 让 React 不 hydrate，再注入一条样式把 `ptIntroLift` 冻在盖满帧；另跑真实访客链路确认 hold → MIN 后放行 → 760ms 抬纸 → 落到 idle、首页正文呈现，以及页间转场仍进入 `cover` 相位并出现 IMPRESSION 图板。桌面 / 390 / 375 / 草木主题 / reduced-motion / EN 全部覆盖，且所有揭幕态 computed 红色 UI 为 0（与 12.8 的档案风去红一致）。
+
+证据图：`intro-reg-desktop.webp`、`intro-reg-mobile-390.webp`、`intro-reg-herbarium.webp`、`intro-reg-reduced.webp`。**本阶段依然没有生成任何 AI 图片。**
+
+### 12.14 ORBIT 拖动 / 升降弧线 / 时间尺自选 + PLATE 删除全部流水号（次日下午追加）
+
+三组需求一起落地：地图按住拖动、飞机起飞—爬升—降落的高度弧线、时间刻度尺可拖动自选；另外「在 plate 中保留顺序，删除编号，我们不是这样编号的」，经确认范围为**全部流水号**。
+
+**删除的是编号，不是顺序。** 去掉报头巨型 `019`、视图按钮的 `1 / 2 / 3 / 4`、右栏航次 `003 / 019`、LEDGER 表头与行首、SPREAD 图注、移动端行首的流水号。保留：`VIEWS` 顺序数组与键盘 `1–4` 快捷键、台账按发布时间的排序、19 条航次的播放顺序、真实档案短码 / 日期 / 坐标、以及 `266 / 19 / 247` 这类**计数**。server 侧 `PlateRecord.seq` 字段本身也保留（它是稳定排序键，删了会动摇 `seqOf` 与台账顺序），只是 UI 不再把它印出来。masthead 因此从三列收成两列。
+
+**地图平移。** `Layout` 把「视窗中心」与「球心」拆开：`vx/vy` 固定为投影中心（光照法线球仍锚在这里，否则一拖球面明暗跟着跑），`cx/cy = 视窗中心 + clamp(pan, ±0.8R)` 供所有 `P()` 反投影用。Pointer Events + pointer capture + rAF 合并高频 `pointermove`；`touch-action: pan-y` 让手机上竖向滚动不被吞。`dblclick` 在 pointer capture 下不稳定，改为 `pointerdown` 自判 340ms / 9px 内的二次按下（同时覆盖双触）；`AUTO` 与键盘 `0` 同时复位倍率和平移。
+
+**时间尺。** 底部 44px 透明命中层 `role="slider"`，`aria-valuenow` 是整段 2024.08—2026.11 的百分比，`aria-valuetext` 给真实日期；拖动映射的是**连续 epoch**，不再吸附到航次发布时间。落点按 epoch 二分到相邻航次并算出段内 `progress`，右栏记录、日期、坐标随之换档；Home / End 跳首尾。暂停态下拖动也会重画。
+
+**升降弧线。** `flightAltitude(t) = sin(πu)^0.78`（`u` 把 0.07–0.93 映射到 0–1），两端严格为 0，所以飞机贴地起飞、贴地降落，中段平滑爬升/巡航/下降。屏幕轨迹 `flightPath()` 的地面 X/Y 仍走 `leg.arc` 的真实大圆，只把 Y 抬升 `height × altitude(t)`；`height = clamp(弦长 × 0.48 + 22, 32, 110)`，随推近自然变大。绘制分五层：① 完整计划弧（外层柔光 + 内层细线两笔，两端落在地表）② 0.2/0.4/0.6/0.8 四根高度标尺线 ③ 逐段由淡到亮的彗尾（已飞轨迹）④ 当前高度的地面椭圆阴影 + 虚线高度杆 + 地面十字 ⑤ 尺寸恒定、按空中切向旋转的飞机。静态层的红色虚线始终是**真实航段**，页面明确标注「升降弧线为高度示意，非真实航迹；地面虚线为真实航段」——不拿高度弧冒充飞行数据。
+
+> 第一版计划弧只有 `alpha 0.20 / 1px`，逐帧放大后几乎读不出来。按「像素差 ≠ 肉眼可见」的教训提到 4.5px 柔光 + 1.1px 细线（0.10 / 0.42），并把弧高下限抬到 32px；**不是加元素，是把已有的线提到可读的亮度与尺度**。
+
+**验收（生产静态导出 `out/`）**：`plate-interact-probe.json` 42 项断言全 PASS、零 page error，覆盖编号清除 / 顺序保留 / 拖动指纹变化 / 双击与 AUTO 复位 / 时间尺拖动与 `aria-valuenow` 0↔100 / Home-End / 右栏换档 / 双语 / 390 & 375px 零横向溢出 / 键盘 4。`plate-orbit-arc-probe.json` 另用 16 帧连续播放专门证明弧线：暖色轨迹像素 `271 → 541`、质心 X `145.5 → 208.9`（向落点右移）、16 帧里 15 个不同亮度值，3 项断言全 PASS。`plate-orbit-arc-frames.webp` 是 4×4 帧条带，可直接目视飞机沿弧爬升再下降。
+
+> ⚠ 单张「起飞态」截图会骗人：若抓在航段 `progress ≈ 0`，动态层只有一小段竖直亮线，看起来像「没有弧线」。判断轨迹要用连续帧或数值探针，不要用一帧定结论。
+
+证据图：`plate-interact-desktop.webp`、`plate-interact-takeoff.webp`、`plate-interact-flight.webp`、`plate-interact-panned.webp`、`plate-interact-scrub-right.webp`、`plate-interact-mobile-390.webp`、`plate-orbit-arc-frames.webp`。**本阶段依然没有生成任何 AI 图片。**

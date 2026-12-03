@@ -239,18 +239,11 @@ html:has(.plate-root) > body {
 /* ── 报头：元数据前置、标题退为次级、极端字阶 ─────────────────────── */
 .plate-root .plate-masthead {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-6);
   padding: var(--space-5) 0 var(--space-4);
   border-bottom: 1px solid var(--line);
-}
-
-.plate-root .plate-numeral {
-  font-size: var(--plate-numeral);
-  font-weight: var(--weight-display);
-  line-height: 0.82;
-  letter-spacing: var(--trk-display);
 }
 
 .plate-root .plate-mast-meta {
@@ -292,11 +285,6 @@ html:has(.plate-root) > body {
 
 .plate-root .plate-views button[data-on="true"] {
   border-top-color: var(--accent);
-}
-
-.plate-root .plate-view-key {
-  color: var(--muted);
-  font-size: 10px;
 }
 
 .plate-root .plate-view-zh {
@@ -537,12 +525,6 @@ html:has(.plate-root) > body {
   padding: var(--space-6) 0 var(--space-8);
 }
 
-.plate-root .plate-spread-numeral {
-  font-size: var(--plate-numeral);
-  font-weight: var(--weight-display);
-  line-height: 0.86;
-  letter-spacing: var(--trk-display);
-}
 
 .plate-root .plate-spread-id {
   margin-top: var(--space-2);
@@ -668,7 +650,6 @@ html:has(.plate-root) > body {
     gap: var(--space-3);
     padding: var(--space-4) 0 var(--space-3);
   }
-  .plate-root .plate-numeral { font-size: 64px; }
   .plate-root .plate-views button { min-width: 0; flex: 1; }
   .plate-root .plate-scale-note { flex-direction: column; gap: 2px; }
   .plate-root .plate-board { display: none; }
@@ -703,7 +684,6 @@ html:has(.plate-root) > body {
   .plate-root .plate-ledger-row > span:nth-child(6) { display: none; }
   .plate-root .plate-ledger-head { top: 0; }
   .plate-root .plate-spread { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-  .plate-root .plate-spread-numeral { font-size: 64px; }
   .plate-root .plate-spread-right img { max-height: none; width: 100%; }
   .plate-root .plate-foot-hint { display: none; }
 }
@@ -752,6 +732,24 @@ html:has(.plate-root) > body {
   background: #080A0C;
   border: 1px solid var(--line);
   overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.plate-root .plate-orbit-canvas-wrap.is-panning { cursor: grabbing; }
+/* 时间刻度尺的拖动命中区：透明叠层只吃下缘 44px，不挡住地图平移 */
+.plate-root .plate-orbit-scrub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.plate-root .plate-orbit-scrub:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
 }
 .plate-root .plate-orbit-canvas {
   position: absolute;
@@ -827,20 +825,15 @@ html:has(.plate-root) > body {
   padding-top: var(--space-3);
   border-top: 1px solid var(--line-hard);
 }
-.plate-root .plate-orbit-leg { display: flex; align-items: baseline; gap: var(--space-3); }
-.plate-root .plate-orbit-leg-num {
-  font-size: var(--fs-display);
-  line-height: 1;
-  font-weight: var(--weight-display);
-  letter-spacing: -0.06em;
-}
-.plate-root .plate-orbit-leg-total { font-size: var(--fs-xs); color: var(--muted); }
-.plate-root .plate-orbit-kind {
-  margin-top: var(--space-2);
+.plate-root .plate-orbit-leg {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: 10px;
   letter-spacing: var(--trk-label);
-  color: var(--accent);
+  color: var(--muted);
 }
+.plate-root .plate-orbit-leg-state { color: var(--accent); }
 
 .plate-root .plate-orbit-meta {
   display: grid;
@@ -941,7 +934,6 @@ html:has(.plate-root) > body {
   .plate-root .plate-orbit-zoom-hint { display: none; }
   .plate-root .plate-orbit-head { flex-direction: column; gap: 2px; }
   .plate-root .plate-orbit-disclaimer { text-align: left; }
-  .plate-root .plate-orbit-leg-num { font-size: 48px; }
 }
 
 @media (max-width: 420px) {
