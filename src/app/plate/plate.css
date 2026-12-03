@@ -718,7 +718,9 @@ html:has(.plate-root) > body {
   touch-action: pan-y;
   cursor: grab;
 }
-.plate-root .plate-orbit-canvas-wrap.is-panning { cursor: grabbing; }
+.plate-root .plate-orbit-canvas-wrap.is-target { cursor: pointer; }
+.plate-root .plate-orbit-canvas-wrap.is-panning,
+.plate-root .plate-orbit-canvas-wrap.is-panning.is-target { cursor: grabbing; }
 /* 时间刻度尺的拖动命中区：透明叠层只吃下缘 44px，不挡住地图平移 */
 .plate-root .plate-orbit-scrub {
   position: absolute;

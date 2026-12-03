@@ -133,7 +133,7 @@
     {
       "name": "升降弧线注明非真实航迹",
       "pass": true,
-      "detail": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段"
+      "detail": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段"
     },
     {
       "name": "桌面零横向溢出",
@@ -181,26 +181,26 @@
       "name": "按住拖动确实改变了地图取景",
       "pass": true,
       "detail": {
-        "before": 3384928707,
-        "after": 3409284333
+        "before": 681569364,
+        "after": 3284662148
       }
     },
     {
       "name": "双击回到初始取景（像素指纹一致）",
       "pass": true,
       "detail": {
-        "before": 3384928707,
-        "panned": 3409284333,
-        "reset": 3384928707
+        "before": 681569364,
+        "panned": 3284662148,
+        "reset": 681569364
       }
     },
     {
       "name": "AUTO 同时复位倍率与平移",
       "pass": true,
       "detail": {
-        "panned": 4111428023,
-        "auto": 3384928707,
-        "before": 3384928707
+        "panned": 1075368868,
+        "auto": 681569364,
+        "before": 681569364
       }
     },
     {
@@ -280,18 +280,20 @@
       "name": "升降弧线随进度绘制（画布明显变化）",
       "pass": true,
       "detail": {
-        "takeoff": 947030433,
-        "mid": 2766547146,
-        "warmBefore": 439,
-        "warmMid": 441
+        "takeoff": 1214590608,
+        "mid": 2761733933,
+        "warmBefore": 431,
+        "warmMid": 431
       }
     },
     {
-      "name": "空中轨迹带来额外暖色像素",
+      "name": "弧高受控且飞机朝向连续（非垂直起降）",
       "pass": true,
       "detail": {
-        "takeoff": 439,
-        "mid": 441
+        "heightRule": true,
+        "max": true,
+        "tangent": true,
+        "profile": true
       }
     },
     {
@@ -315,7 +317,7 @@
     {
       "name": "英文：升降说明",
       "pass": true,
-      "detail": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg"
+      "detail": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg; click a ringed fix to choose a destination"
     },
     {
       "name": "英文：时间尺 aria-label",
@@ -383,7 +385,7 @@
       "SPREAD\n图版",
       "ORBIT\n夜航"
     ],
-    "rootText": "D/\n对角线计划 · 归档记录的四种投影\nEN\n返回主站 ↗\nTENGCHONG\nINDEX\nHEIHE\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n滚轮 / + − 调整倍率 · AUTO 回到自动取景并复位\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL\n数字键切视图 · ← → 换版 / 换航次 · Esc 回坐标板",
+    "rootText": "D/\n对角线计划 · 归档记录的四种投影\nEN\n返回主站 ↗\nTENGCHONG\nINDEX\nHEIHE\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 点击环形定点飞往 · 拖动下方刻度尺自选时间\n\n滚轮 / + − 调整倍率 · AUTO 回到自动取景并复位\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL\n数字键切视图 · ← → 换版 / 换航次 · Esc 回坐标板",
     "summary": "归档记录 · 自贡 / 成都 / 上海 / 线上",
     "foot": "DIAGONAL\n数字键切视图 · ← → 换版 / 换航次 · Esc 回坐标板",
     "fixLegend": "基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点",
@@ -412,7 +414,7 @@
       "29.3N, 104.7E",
       "01"
     ],
-    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段",
     "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
     "autoOn": true,
     "zoom": "",
@@ -442,7 +444,7 @@
       "SPREAD\n图版",
       "ORBIT\n夜航"
     ],
-    "rootText": "D/\nDiagonal · four projections of the same archive\n中\nBack to site ↗\nTENGCHONG\nINDEX\nHEIHE\n\nArchive records · Zigong / Chengdu / Shanghai / Online\n\nINDEX\nCoordinate board\nLEDGER\nLedger\nSPREAD\nSpread\nORBIT\nNight pass\nOBSERVATION WINDOW · CHINA, NIGHT SIDE\nProcedural shading · simplified province lines, not a standard map\nZOOM\n−\n+\nAUTO FIT\nBASE LINE · HU HUANYONG · TENGCHONG—HEIHE GREAT CIRCLE\nFIXED / NO FIX\nLEG\nARRIVE\nDATE\n2026.02.16 08:45\nSTATION\nZigong\nCOORDS\n29.3N, 104.7E\nRECORD\nOC1\nOpen Call | The Salt of Life 1.0: Zigong Salt Culture Research & Creation Residency\nRead full text →\n← Previous leg\nPAUSE\nNext leg →\nNORMAL\n\nDrag to pan · double-click to recenter · drag the time scale to pick a moment\n\nScroll or + / − to zoom · AUTO returns to auto fit and recenters\n\nOnline records have no coordinates and are not plotted on the globe\n\nWarm lamps mark reference cities · ringed marks are archive fixes\n\nClimb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg\n\nTIME SCALE · ACTUAL PUBLICATION TIME · TENGCHONG / HEIHE\n\nDIAGONAL\nNumber keys switch view · ← → change plate / leg · Esc back to board",
+    "rootText": "D/\nDiagonal · four projections of the same archive\n中\nBack to site ↗\nTENGCHONG\nINDEX\nHEIHE\n\nArchive records · Zigong / Chengdu / Shanghai / Online\n\nINDEX\nCoordinate board\nLEDGER\nLedger\nSPREAD\nSpread\nORBIT\nNight pass\nOBSERVATION WINDOW · CHINA, NIGHT SIDE\nProcedural shading · simplified province lines, not a standard map\nZOOM\n−\n+\nAUTO FIT\nBASE LINE · HU HUANYONG · TENGCHONG—HEIHE GREAT CIRCLE\nFIXED / NO FIX\nLEG\nARRIVE\nDATE\n2026.02.16 08:45\nSTATION\nZigong\nCOORDS\n29.3N, 104.7E\nRECORD\nOC1\nOpen Call | The Salt of Life 1.0: Zigong Salt Culture Research & Creation Residency\nRead full text →\n← Previous leg\nPAUSE\nNext leg →\nNORMAL\n\nDrag to pan · double-click to recenter · click a ringed fix to fly there · drag the time scale to pick a moment\n\nScroll or + / − to zoom · AUTO returns to auto fit and recenters\n\nOnline records have no coordinates and are not plotted on the globe\n\nWarm lamps mark reference cities · ringed marks are archive fixes\n\nClimb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg; click a ringed fix to choose a destination\n\nTIME SCALE · ACTUAL PUBLICATION TIME · TENGCHONG / HEIHE\n\nDIAGONAL\nNumber keys switch view · ← → change plate / leg · Esc back to board",
     "summary": "Archive records · Zigong / Chengdu / Shanghai / Online",
     "foot": "DIAGONAL\nNumber keys switch view · ← → change plate / leg · Esc back to board",
     "fixLegend": "BASE LINE · HU HUANYONG · TENGCHONG—HEIHE GREAT CIRCLE\nFIXED / NO FIX",
@@ -475,7 +477,7 @@
       "29.3N, 104.7E",
       "01"
     ],
-    "flightNote": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg",
+    "flightNote": "Climb/descent arc is a height diagram, not a real flight path; the dashed ground line is the measured leg; click a ringed fix to choose a destination",
     "title": "Open Call | The Salt of Life 1.0: Zigong Salt Culture Research & Creation Residency",
     "autoOn": true,
     "zoom": "",
@@ -501,7 +503,7 @@
       "SPREAD\n图版",
       "ORBIT\n夜航"
     ],
-    "rootText": "D/\nEN\n返回主站 ↗\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL",
+    "rootText": "D/\nEN\n返回主站 ↗\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 点击环形定点飞往 · 拖动下方刻度尺自选时间\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL",
     "summary": "归档记录 · 自贡 / 成都 / 上海 / 线上",
     "foot": "DIAGONAL",
     "fixLegend": "基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点",
@@ -530,7 +532,7 @@
       "29.3N, 104.7E",
       "01"
     ],
-    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段",
     "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
     "autoOn": true,
     "zoom": "",
@@ -556,7 +558,7 @@
       "SPREAD\n图版",
       "ORBIT\n夜航"
     ],
-    "rootText": "D/\nEN\n返回主站 ↗\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 拖动下方刻度尺自选时间\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL",
+    "rootText": "D/\nEN\n返回主站 ↗\n\n归档记录 · 自贡 / 成都 / 上海 / 线上\n\nINDEX\n坐标板\nLEDGER\n台账\nSPREAD\n图版\nORBIT\n夜航\n观测窗 · 中国及邻区夜面\n程序化光照示意 · 省界为简化线，非标准地图\n缩放\n−\n+\n自动取景\n基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点\n航次\n停留\n日期\n2026.03.19 21:52\n站点\n自贡 → 自贡\n坐标\n29.3N, 104.7E\n档案\n01\n开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划\n阅读全文 →\n上一航次 ←\n暂停\n下一航次 →\n常速\n\n按住画面拖动平移 · 双击回中 · 点击环形定点飞往 · 拖动下方刻度尺自选时间\n\n线上记录无地理坐标，不投影到球面\n\n暖光为地理参照城市 · 环形标记为档案定点\n\n升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段\n\n时间刻度 · 按真实发布时间 · TENGCHONG / HEIHE\n\nDIAGONAL",
     "summary": "归档记录 · 自贡 / 成都 / 上海 / 线上",
     "foot": "DIAGONAL",
     "fixLegend": "基准线 · 胡焕庸线 · 腾冲—黑河大圆\n定点 / 无定点",
@@ -585,7 +587,7 @@
       "29.3N, 104.7E",
       "01"
     ],
-    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段",
+    "flightNote": "升降弧线为高度示意，非真实航迹；地面虚线为真实航段；点击环形定点自选航段",
     "title": "开幕论坛回顾丨“生命之盐 1.0”自贡盐文化考察创作驻留计划",
     "autoOn": true,
     "zoom": "",

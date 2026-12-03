@@ -18,12 +18,14 @@ import {
   epochAt,
   fitZoom,
   flightAltitude,
+  greatCircle,
   legDuration,
   orthoUnit,
   unproject,
   type GeoPoint,
   type OrbitLeg,
   type OrbitModel,
+  type OrbitNode,
 } from "@/lib/plate-orbit";
 import { landAt, reliefAt } from "@/lib/plate-land";
 import {
@@ -50,6 +52,8 @@ import {
  *    光照与暗角是镜头效果，钉在视窗中心，不跟着球心跑。
  * ⚠ 升降弧线只表示高度：地面仍走真实大圆，飞机本体尺寸恒定，
  *    弧线不是真实航迹、不代表真实巡航高度或航时。
+ * ⚠ 点击环形档案定点会飞出一条自选航段：起终点都是真实站点，但航线是交互
+ *    示意、不是历史航班；飞完停在目标站点并读它的真实档案记录。
  */
 
 const MONO = "ui-monospace, SFMono-Regular, Consolas, monospace";
@@ -63,8 +67,10 @@ const SPHERE_NORMAL_RATIO = 1.05;
 /** 局部视角时法线球半径相对画布对角线的比例，须 >= 0.5 才不截断四角。 */
 const SPHERE_NORMAL_DIAG = 0.58;
 /** 升降弧线的可读高度区间（屏幕像素）；随航段弦长缩放，不随帧变化。 */
-const FLIGHT_MIN = 32;
-const FLIGHT_MAX = 110;
+const FLIGHT_MIN = 16;
+const FLIGHT_MAX = 52;
+/** 自选航段播放时长：比真实起飞略长，让爬升—巡航—下降读得清。 */
+const EXPLORE_MS = 2800;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -390,11 +396,12 @@ interface FlightSample {
  */
 function flightPath(leg: OrbitLeg, L: Layout): FlightSample[] {
   const arc = leg.arc;
-  const n = 72;
+  const n = 96;
   const a = P(arc[0], L);
   const b = P(arc[arc.length - 1], L);
   const chord = Math.hypot(b.x - a.x, b.y - a.y);
-  const height = clamp(chord * 0.48 + 22, FLIGHT_MIN, FLIGHT_MAX);
+  // 弧高相对弦长要克制：过高的抬升会让爬升段接近垂直，读起来像直升机。
+  const height = clamp(chord * 0.15 + 8, FLIGHT_MIN, FLIGHT_MAX);
   const pts: FlightSample[] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
@@ -409,6 +416,24 @@ function flightPath(leg: OrbitLeg, L: Layout): FlightSample[] {
     });
   }
   return pts;
+}
+
+/** 亚采样：head 是浮点采样位置，线性插值出飞机与地面投影的连续位置。 */
+function flightAt(pts: FlightSample[], head: number) {
+  const n = pts.length - 1;
+  const h = clamp(head, 0, n);
+  const i = Math.floor(h);
+  const j = Math.min(n, i + 1);
+  const f = h - i;
+  const a = pts[i];
+  const b = pts[j];
+  return {
+    fx: a.fx + (b.fx - a.fx) * f,
+    fy: a.fy + (b.fy - a.fy) * f,
+    gx: a.gx + (b.gx - a.gx) * f,
+    gy: a.gy + (b.gy - a.gy) * f,
+    ok: a.ok && b.ok,
+  };
 }
 
 /* ── 静态层：一次画完，之后只作为位图合成 ─────────────────────────── */
@@ -597,6 +622,7 @@ function drawDynamic(
   leg: OrbitLeg,
   progress: number,
   epoch: number,
+  explore: boolean,
 ) {
   const node = orbit.nodeByKey[leg.toKey];
 
@@ -616,7 +642,25 @@ function drawDynamic(
     const N = pts.length - 1;
     const head = clamp(progress, 0, 1) * N;
     const headI = Math.floor(head);
-    const hi = Math.min(N, Math.round(head));
+    const cur = flightAt(pts, head);
+
+    // 0) 自选航段：地面也画一条虚线，与静态层的真实航段同语汇但更淡，
+    //    让「这是用户选的、不是历史航班」在画面本身就能读出来。
+    if (explore) {
+      ctx.save();
+      ctx.setLineDash([2, 5]);
+      ctx.strokeStyle = "rgba(240,196,150,0.30)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const p = pts[i];
+        if (!p.ok) continue;
+        if (i === 0) ctx.moveTo(p.gx, p.gy);
+        else ctx.lineTo(p.gx, p.gy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 1) 计划航线：完整升降弧，两端严格落在地表。两笔叠画——外层柔光
     //    把「这是一条被绘制出来的轨迹」交代清楚，内层细线保持仪器图的克制；
@@ -670,7 +714,6 @@ function drawDynamic(
 
     // 4) 当前高度：地面投影阴影 + 虚线高度杆 + 地面十字。
     //    这三笔是「飞机离地了」唯一靠得住的线索；改飞机大小只会像缩放镜头。
-    const cur = pts[hi];
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.48)";
     ctx.beginPath();
@@ -693,12 +736,19 @@ function drawDynamic(
     ctx.stroke();
     ctx.restore();
 
-    // 5) 飞机：朝向取空中轨迹切向 → 爬升抬头、下降压头；尺寸恒定
-    const prev = pts[Math.max(0, hi - 2)];
-    const next = pts[Math.min(N, hi + 2)];
-    drawPlane(ctx, cur.fx, cur.fy, Math.atan2(next.fy - prev.fy, next.fx - prev.fx));
+    // 5) 飞机：朝向取连续切向（不是离散采样点的差分，跨采样点会跳）。
+    //    剖面两端导数为 0，起飞 / 着陆时自动贴回地面方向，没有折角。
+    const back = flightAt(pts, head - 1.4);
+    const ahead = flightAt(pts, head + 1.4);
+    drawPlane(
+      ctx,
+      cur.fx,
+      cur.fy,
+      Math.atan2(ahead.fy - back.fy, ahead.fx - back.fx),
+    );
   } else if (node) {
-    // 抵达 / 停留：飞机落在站点，站点一圈脉冲
+    // 抵达 / 停留：飞机落在站点，站点一圈脉冲。朝向对齐下一段起飞方向，
+    // 这样「停着 → 起飞」不会突然扭转 90°。
     const q = P({ lon: node.lon, lat: node.lat }, L);
     if (q.ok) {
       const pr = 6 + progress * 16;
@@ -707,7 +757,14 @@ function drawDynamic(
       ctx.beginPath();
       ctx.arc(q.x, q.y, pr, 0, Math.PI * 2);
       ctx.stroke();
-      drawPlane(ctx, q.x, q.y, -Math.PI / 5);
+      const nextDepart = orbit.legs.find((l, i) => i > leg.index && l.kind === "depart");
+      let angle = -Math.PI / 5;
+      if (nextDepart && nextDepart.arc.length > 1) {
+        const a = P(nextDepart.arc[0], L);
+        const b = P(nextDepart.arc[1], L);
+        angle = Math.atan2(b.y - a.y, b.x - a.x);
+      }
+      drawPlane(ctx, q.x, q.y, angle);
     }
   }
 
@@ -758,8 +815,16 @@ export function OrbitGlobe({
   const staticRef = useRef<HTMLCanvasElement | null>(null);
   const layoutRef = useRef<Layout | null>(null);
   const dirtyRef = useRef(true);
-  /** epoch 是连续时间游标的位置；拖动刻度尺时不再吸附到某个航次的 epoch。 */
-  const animRef = useRef({ leg: 0, progress: 0, last: 0, epoch: 0 });
+  /** epoch 是连续时间游标的位置；拖动刻度尺时不再吸附到某个航次的 epoch。
+   *  custom 是用户点击站点产生的自选航段，不写进 orbit.legs（那是真实数据）。 */
+  const animRef = useRef<{
+    leg: number;
+    progress: number;
+    last: number;
+    epoch: number;
+    custom: OrbitLeg | null;
+    targetIndex: number;
+  }>({ leg: 0, progress: 0, last: 0, epoch: 0, custom: null, targetIndex: 0 });
 
   // 镜头倍率："auto" = 按窗口尺寸自动取景中国；数字 = 用户锁定倍率。
   // 渲染循环只挂载一次，交互通过 ref 改写，不重建 rAF / ResizeObserver。
@@ -781,13 +846,27 @@ export function OrbitGlobe({
   /** 连续时间游标；正常播放时跟随航次 epoch，拖动刻度尺时逐帧更新。 */
   const [cursorEpoch, setCursorEpoch] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [exploring, setExploring] = useState(false);
+  /** 自选航段的起点站点：右栏要显示它，而不是真实上一条记录的站点。 */
+  const [exploreFrom, setExploreFrom] = useState<string | null>(null);
   const [speed, setSpeed] = useState(1);
   const playingRef = useRef(playing);
   const speedRef = useRef(speed);
   playingRef.current = playing;
   speedRef.current = speed;
 
+  /** 任何航次 / 时间 / 镜头操作都退出自选态，避免右栏与画布各说各话。 */
+  const cancelExplore = useCallback(() => {
+    const st = animRef.current;
+    if (!st.custom) return;
+    st.custom = null;
+    setExploring(false);
+    setExploreFrom(null);
+    dirtyRef.current = true;
+  }, []);
+
   const applyZoom = useCallback((next: number | "auto") => {
+    cancelExplore();
     if (next === "auto") {
       zoomRef.current = "auto";
       // 自动取景 = 回到按尺寸算好的倍率，同时把拖走的取景窗复位到中国
@@ -803,7 +882,7 @@ export function OrbitGlobe({
       setZoomValue(v);
     }
     rebuildRef.current();
-  }, []);
+  }, [cancelExplore]);
   zoomApplyRef.current = applyZoom;
 
   const nudgeZoom = useCallback(
@@ -816,6 +895,7 @@ export function OrbitGlobe({
   );
 
   const goto = useCallback((delta: number) => {
+    cancelExplore();
     const st = animRef.current;
     const om = dataRef.current.orbit;
     const n = om.legs.length;
@@ -827,7 +907,7 @@ export function OrbitGlobe({
     dirtyRef.current = true;
     setDisplayLeg(st.leg);
     setCursorEpoch(st.epoch);
-  }, []);
+  }, [cancelExplore]);
 
   const togglePlay = useCallback(() => {
     setPlaying((v) => !v);
@@ -887,11 +967,11 @@ export function OrbitGlobe({
       if (!L || !off) return;
       const om = dataRef.current.orbit;
       const st = animRef.current;
-      const leg = om.legs[st.leg] ?? om.legs[0];
+      const leg = st.custom ?? om.legs[st.leg] ?? om.legs[0];
       if (!leg) return;
       ctx.clearRect(0, 0, L.w, L.h);
       ctx.drawImage(off, 0, 0, L.w, L.h);
-      drawDynamic(ctx, L, om, leg, st.progress, st.epoch || leg.epoch);
+      drawDynamic(ctx, L, om, leg, st.progress, st.epoch || leg.epoch, !!st.custom);
     };
 
     let size = { w: 0, h: 0, dpr: 1 };
@@ -954,6 +1034,7 @@ export function OrbitGlobe({
      * 所以 266 条记录真实的时间密度仍然读得出来。
      */
     const scrubAt = (t: number) => {
+      cancelExplore();
       const om = dataRef.current.orbit;
       const legs = om.legs;
       if (!legs.length) return;
@@ -982,13 +1063,114 @@ export function OrbitGlobe({
       scrubAt((px - L.rulerX0) / (L.rulerX1 - L.rulerX0 || 1));
     };
 
+    /**
+     * 命中只用真实档案定点（环形标记），不用地理参照灯点：飞往参照城市会
+     * 暗示那里有文章记录。命中半径与静态层画的环一致，再加一点手感余量。
+     */
+    const nodeAt = (clientX: number, clientY: number): OrbitNode | null => {
+      const L = layoutRef.current;
+      const rect = wrap.getBoundingClientRect();
+      if (!L || !rect.width) return null;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (y > L.rulerY + 8) return null;
+      let best: OrbitNode | null = null;
+      let bestD = Infinity;
+      for (const n of dataRef.current.orbit.nodes) {
+        const q = P({ lon: n.lon, lat: n.lat }, L);
+        if (!q.ok || q.x < -20 || q.x > L.w + 20 || q.y < -20 || q.y > L.rulerY + 8) continue;
+        const rr = 4 + Math.sqrt(n.count) * 2.4;
+        const d = Math.hypot(q.x - x, q.y - y);
+        if (d <= Math.max(18, rr + 9) && d < bestD) {
+          best = n;
+          bestD = d;
+        }
+      }
+      return best;
+    };
+
+    /** 自选航段：起终点都是真实站点，飞行弧仍是高度示意，不是历史航班。 */
+    const flyTo = (target: OrbitNode) => {
+      const om = dataRef.current.orbit;
+      const st = animRef.current;
+      if (!om.legs.length) return;
+      const currentLeg = st.custom ?? om.legs[st.leg];
+      const from = om.nodeByKey[currentLeg?.toKey ?? ""] ?? om.nodes[0];
+      if (!from) return;
+      let targetIndex = -1;
+      for (let i = 0; i < om.legs.length; i++) {
+        if (om.legs[i].toKey === target.key) targetIndex = i;
+      }
+      if (targetIndex < 0) return;
+      if (from.key === target.key) {
+        // 点当前站点不飞往原地：直接读它最新的一条真实档案记录。
+        st.custom = null;
+        st.leg = targetIndex;
+        st.progress = 0;
+        st.epoch = om.legs[targetIndex].epoch;
+        setDisplayLeg(targetIndex);
+        setCursorEpoch(st.epoch);
+        setExploring(false);
+        setExploreFrom(null);
+        dirtyRef.current = true;
+        return;
+      }
+      const record = om.legs[targetIndex];
+      st.custom = {
+        index: -1,
+        recordId: record.recordId,
+        seq: record.seq,
+        fromKey: from.key,
+        toKey: target.key,
+        kind: "depart",
+        epoch: record.epoch,
+        arc: greatCircle(
+          { lon: from.lon, lat: from.lat },
+          { lon: target.lon, lat: target.lat },
+          96,
+        ),
+      };
+      st.targetIndex = targetIndex;
+      st.progress = 0;
+      st.last = 0;
+      st.epoch = record.epoch;
+      setDisplayLeg(targetIndex);
+      setCursorEpoch(record.epoch);
+      setExploreFrom(from.key);
+      setExploring(true);
+      setPlaying(true);
+      dirtyRef.current = true;
+    };
+
     const tick = (now: number) => {
       const st = animRef.current;
       const om = dataRef.current.orbit;
       if (!st.last) st.last = now;
       const dt = Math.min(64, now - st.last);
       st.last = now;
-      if (playingRef.current && !scrubbingRef.current && om.legs.length) {
+      if (st.custom?.kind === "depart" && !scrubbingRef.current) {
+        // 自选航段：飞完原地转为「抵达 / 停留」，停在目标站点并暂停；
+        // 不清 exploreFrom，右栏继续读用户选的这条航线。
+        st.progress += (dt / EXPLORE_MS) * speedRef.current;
+        if (st.progress >= 1) {
+          st.custom = { ...st.custom, kind: "hold", arc: [] };
+          st.progress = 0;
+          st.leg = clamp(st.targetIndex, 0, om.legs.length - 1);
+          st.epoch = om.legs[st.leg]?.epoch ?? st.epoch;
+          setDisplayLeg(st.leg);
+          setCursorEpoch(st.epoch);
+          setExploring(false);
+          setPlaying(false);
+        } else {
+          st.epoch = st.custom.epoch;
+        }
+        dirtyRef.current = true;
+      } else if (playingRef.current && !scrubbingRef.current && om.legs.length) {
+        // 恢复历史播放时先撤掉停驻态，画布与右栏重新同步。
+        if (st.custom) {
+          st.custom = null;
+          setExploreFrom(null);
+        }
         const leg = om.legs[st.leg] ?? om.legs[0];
         st.progress += (dt / legDuration(leg.kind)) * speedRef.current;
         while (st.progress >= 1) {
@@ -1030,17 +1212,23 @@ export function OrbitGlobe({
     let dragStart = { x: 0, y: 0 };
     let panStart = { x: 0, y: 0 };
     let lastTap = { t: 0, x: 0, y: 0 };
+    let downAt = { x: 0, y: 0 };
+    let suppressClick = false;
     const onPanDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (scrubEl && scrubEl.contains(e.target as Node)) return;
       const now = performance.now();
+      downAt = { x: e.clientX, y: e.clientY };
+      suppressClick = false;
       if (now - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 9) {
         panRef.current = { x: 0, y: 0 };
         lastTap.t = 0;
+        suppressClick = true;
         rebuild();
       } else {
         lastTap = { t: now, x: e.clientX, y: e.clientY };
       }
+      wrap.classList.remove("is-target");
       dragId = e.pointerId;
       dragStart = { x: e.clientX, y: e.clientY };
       panStart = { ...panRef.current };
@@ -1048,19 +1236,32 @@ export function OrbitGlobe({
       wrap.classList.add("is-panning");
     };
     const onPanMove = (e: PointerEvent) => {
-      if (dragId !== e.pointerId) return;
+      if (dragId !== e.pointerId) {
+        if (e.pointerType === "mouse" && !scrubbingRef.current) {
+          wrap.classList.toggle("is-target", !!nodeAt(e.clientX, e.clientY));
+        }
+        return;
+      }
       setPan(panStart.x + e.clientX - dragStart.x, panStart.y + e.clientY - dragStart.y);
     };
     const onPanUp = (e: PointerEvent) => {
       if (dragId !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
       dragId = -1;
       wrap.classList.remove("is-panning");
       if (wrap.hasPointerCapture(e.pointerId)) wrap.releasePointerCapture(e.pointerId);
+      if (!suppressClick && moved < 8) {
+        const n = nodeAt(e.clientX, e.clientY);
+        if (n) flyTo(n);
+      }
+      suppressClick = false;
     };
+    const onPanLeave = () => wrap.classList.remove("is-target");
     wrap.addEventListener("pointerdown", onPanDown);
     wrap.addEventListener("pointermove", onPanMove);
     wrap.addEventListener("pointerup", onPanUp);
     wrap.addEventListener("pointercancel", onPanUp);
+    wrap.addEventListener("pointerleave", onPanLeave);
 
     // 时间尺：pointer 拖动 + Home/End 键盘；拖动期间挂起播放推进
     const onScrubDown = (e: PointerEvent) => {
@@ -1113,6 +1314,7 @@ export function OrbitGlobe({
       wrap.removeEventListener("pointermove", onPanMove);
       wrap.removeEventListener("pointerup", onPanUp);
       wrap.removeEventListener("pointercancel", onPanUp);
+      wrap.removeEventListener("pointerleave", onPanLeave);
       if (scrubEl) {
         scrubEl.removeEventListener("pointerdown", onScrubDown);
         scrubEl.removeEventListener("pointermove", onScrubMove);
@@ -1122,14 +1324,21 @@ export function OrbitGlobe({
       }
       rebuildRef.current = () => {};
     };
-  }, []);
+  }, [cancelExplore]);
 
   const leg = orbit.legs[displayLeg] ?? orbit.legs[0];
   const record = leg ? byId[leg.recordId] : undefined;
   const toNode = leg ? orbit.nodeByKey[leg.toKey] : undefined;
   const fromNode = leg?.fromKey ? orbit.nodeByKey[leg.fromKey] : undefined;
-  const kindLabel =
-    leg?.kind === "depart" ? c.legDepart : leg?.kind === "arrive" ? c.legArrive : c.legHold;
+  const kindLabel = exploring
+    ? c.legChosen
+    : exploreFrom
+      ? c.legArrive
+      : leg?.kind === "depart"
+        ? c.legDepart
+        : leg?.kind === "arrive"
+          ? c.legArrive
+          : c.legHold;
   const cityOf = (n: (typeof orbit.nodes)[number]) =>
     lang === "zh" ? n.city : n.cityEn || n.city;
   const shownZoom = Math.round((autoFit ? effectiveZoom : zoomValue) / ZOOM.step) * ZOOM.step;
@@ -1214,7 +1423,11 @@ export function OrbitGlobe({
                 <div>
                   <dt>{c.station}</dt>
                   <dd>
-                    {fromNode ? `${cityOf(fromNode)} → ${cityOf(toNode)}` : cityOf(toNode)}
+                    {exploreFrom
+                      ? `${cityOf(orbit.nodeByKey[exploreFrom] ?? toNode)} → ${cityOf(toNode)}`
+                      : fromNode
+                        ? `${cityOf(fromNode)} → ${cityOf(toNode)}`
+                        : cityOf(toNode)}
                   </dd>
                 </div>
                 <div>
@@ -1249,6 +1462,7 @@ export function OrbitGlobe({
           <p className="plate-orbit-noplot plate-mono">{c.noProjection}</p>
           <p className="plate-orbit-map-note">{c.mapNote}</p>
           <p className="plate-orbit-map-note">{c.flightNote}</p>
+          {exploring && <p className="plate-orbit-map-note">{c.chosenNote}</p>}
         </aside>
       </div>
 

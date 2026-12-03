@@ -377,14 +377,20 @@ export function legDuration(kind: OrbitLegKind): number {
 }
 
 /**
- * 起飞—巡航—降落的高度剖面：两端严格为 0（贴地起飞 / 贴地降落），中段是
- * 平滑的爬升与下降。只作高度示意，不代表真实航时、巡航高度或航迹；
- * 飞机本体尺寸恒定，变化的是轨迹、地面投影阴影与高度连线。
+ * 起飞—巡航—降落的高度剖面：两端严格为 0，且一阶、二阶导数都为 0。
+ * 用 smootherstep 而不是 sin^0.78 —— 后者在端点斜率趋于无穷，飞机会在
+ * 起飞瞬间近乎垂直抬头、在着陆瞬间扎地，读起来像折线而不是航迹。
+ * 前 40% 平滑爬升、中段 20% 平飞、后 40% 平滑下降。爬升段拉长是为了
+ * 把爬升角压到读起来像飞机而不是直升机；切向自然连续，没有折角。
+ * 只作高度示意，不代表真实航时、巡航高度或航迹；飞机本体尺寸恒定。
  */
 export function flightAltitude(t: number): number {
   if (t <= 0 || t >= 1) return 0;
-  const u = Math.max(0, Math.min(1, (t - 0.07) / 0.86));
-  return Math.pow(Math.sin(Math.PI * u), 0.78);
+  const smoother = (x: number) => {
+    const u = clamp(x, 0, 1);
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  };
+  return smoother(t / 0.4) - smoother((t - 0.6) / 0.4);
 }
 
 /** epoch → 时间刻度的 0..1 位置。 */
