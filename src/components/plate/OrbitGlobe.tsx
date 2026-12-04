@@ -13,15 +13,17 @@ import {
 import {
   GRATICULE,
   HU_ARC,
-  HU_GREAT_CIRCLE,
+  HU_EXTENDED,
+  PLANE,
   ZOOM,
   epochAt,
   fitZoom,
   flightAltitude,
   greatCircle,
   legDuration,
-  orthoUnit,
-  unproject,
+  planeDepthTone,
+  planeInverse,
+  planeUnit,
   type GeoPoint,
   type OrbitLeg,
   type OrbitModel,
@@ -43,15 +45,16 @@ import {
  * transform / opacity」针对 CSS UI；这里是绘图表面，等价于 3D 场景的 rAF，
  * 且提供暂停、键盘与 reduced-motion。
  *
- * ⚠ 伪 3D 由逐像素球面反投影 + Lambert 光照 + 海陆色差 + 地形浮雕构成，
+ * ⚠ 伪 3D 是一张平放在空间里的地图平面：镜头从斜上方俯瞰，透视让远端收窄、
+ *    近端放大。逐像素平面反投影 + 海陆色差 + 地形浮雕 + 距离雾构成底图，
  *    不是卫星影像、不是真实高程、不模拟人口灯光。海陆来自 Natural Earth
  *    陆地掩模，起伏是确定性函数，同一经纬度永远同一明暗。
  * ⚠ 省界是境内公开行政区划数据的示意性简化线，不是标准地图；
  *    暖光只是地理参照城市，球面上真实的档案定点仍只有 3 处。
- * ⚠ 拖动只平移正交投影的取景窗（球心相对视窗偏移），不旋转地球；
- *    光照与暗角是镜头效果，钉在视窗中心，不跟着球心跑。
- * ⚠ 升降弧线只表示高度：地面仍走真实大圆，飞机本体尺寸恒定，
- *    弧线不是真实航迹、不代表真实巡航高度或航时。
+ * ⚠ 拖动只平移平面在视窗里的位置（平面中心相对视窗偏移），不旋转平面；
+ *    俯视角与焦距是镜头属性，钉在视窗中心，不跟着平面跑。
+ * ⚠ 升降弧线只表示高度：地面仍走真实测地线，飞机沿平面法线离面，
+ *    本体尺寸恒定；弧线不是真实航迹、不代表真实巡航高度或航时。
  * ⚠ 点击环形档案定点会飞出一条自选航段：起终点都是真实站点，但航线是交互
  *    示意、不是历史航班；飞完停在目标站点并读它的真实档案记录。
  */
@@ -62,25 +65,23 @@ const ACCENT = "#C8503C";
 const DPR_CAP = 2;
 /** 光照底图按半分辨率逐像素算，再由浏览器平滑放大到画布。 */
 const SHADE_SCALE = 2;
-/** 1× 时法线球与真实球半径的倍率：略外扩，球缘仍有曲率。 */
-const SPHERE_NORMAL_RATIO = 1.05;
-/** 局部视角时法线球半径相对画布对角线的比例，须 >= 0.5 才不截断四角。 */
-const SPHERE_NORMAL_DIAG = 0.58;
-/** 升降弧线的可读高度区间（屏幕像素）；随航段弦长缩放，不随帧变化。 */
-const FLIGHT_MIN = 16;
-const FLIGHT_MAX = 52;
+/** 离面高度（度）：按地面弦长缩放，透视投影自己转成屏幕抬升。 */
+const FLIGHT_MIN_W = 2.2;
+const FLIGHT_MAX_W = 9.5;
+/** 取景框边界：画一圈极淡的透视梯形，让「平面斜放在空间里」直接可读。 */
+const SHEET = { west: 74, east: 142, south: 15, north: 56 } as const;
 /** 自选航段播放时长：比真实起飞略长，让爬升—巡航—下降读得清。 */
 const EXPLORE_MS = 2800;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**
- * 伪 3D 核心：把屏幕像素反投影回球面，取得法线与经纬度，逐像素算
- * Lambert 漫反射、海陆色差、地形浮雕法线扰动、镜面高光、临边压暗与大气蓝。
- * 静态层只算一次，半分辨率后放大，成本与一张位图相当。
+ * 斜视平面底图：把屏幕像素反投影回平面，取经纬度，逐像素算海陆色差、
+ * 确定性浮雕法线扰动与距离雾。没有球面临边、没有大气辉光 —— 那会让平面
+ * 被读成一颗球。静态层只算一次，半分辨率后放大。
  */
-function drawSphereShading(ctx: CanvasRenderingContext2D, L: Layout) {
-  const { cx, cy, vx, vy, R, baseR, w, h } = L;
+function drawPlaneShading(ctx: CanvasRenderingContext2D, L: Layout) {
+  const { cx, cy, f, w, h } = L;
   const sw = Math.max(1, Math.ceil(w / SHADE_SCALE));
   const sh = Math.max(1, Math.ceil(h / SHADE_SCALE));
   const shade = document.createElement("canvas");
@@ -90,79 +91,82 @@ function drawSphereShading(ctx: CanvasRenderingContext2D, L: Layout) {
   if (!sctx) return;
   const img = sctx.createImageData(sw, sh);
   const d = img.data;
-
-  // 法线球必须覆盖整屏：局部视角下若半径小于画布，四角会被截断成一个
-  // 硬边圆斑（省界线还画在圆外），看着像平面地图上贴了个圆。1× 时则让
-  // 法线球贴着真实球半径，球缘与大气辉光自然接上。
-  const rv = Math.min(R * SPHERE_NORMAL_RATIO, Math.hypot(w, h) * SPHERE_NORMAL_DIAG);
-  // 光从左上前方来；视线固定为 (0, 0, 1)
+  // 光从左上前方来；平面本身法线固定朝上，明暗主要来自浮雕与距离雾
   const ln = Math.hypot(-0.46, 0.5, 0.73);
   const Lx = -0.46 / ln;
   const Ly = 0.5 / ln;
   const Lz = 0.73 / ln;
-  const hn = Math.hypot(Lx, Ly, Lz + 1);
-  const Hx = Lx / hn;
-  const Hy = Ly / hn;
-  const Hz = (Lz + 1) / hn;
   const EPS = 0.42;
   const GAIN = 0.62;
 
   for (let py = 0; py < sh; py++) {
-    const y = (py + 0.5) * SHADE_SCALE;
+    const sy = -( (py + 0.5) * SHADE_SCALE - cy ) / f;
     for (let px = 0; px < sw; px++) {
-      const x = (px + 0.5) * SHADE_SCALE;
       const i = (py * sw + px) * 4;
-      // 视觉法线是镜头效果：钉在视窗中心，拖动地图时不会跟球心一起跑，
-      // 否则平移会把法线球推出画面、四角被截成一块硬边暗斑。
-      const sx = (x - vx) / rv;
-      const sy = -(y - vy) / rv;
-      const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, sx * sx + sy * sy)));
-      // 真实投影反解经纬度：海陆与地形都贴在球面上，不是平面贴图
-      const ux = (x - cx) / R;
-      const uy = -(y - cy) / R;
-      const z2 = 1 - ux * ux - uy * uy;
-      // 球外是深空：贴着球缘给一圈淡蓝大气辉光，1× 全地球时轮廓才立得住。
-      // 推近后 R 远大于画布，这一支不会命中。
-      if (z2 <= 0) {
-        const dist = Math.hypot(x - cx, y - cy);
-        const glow = Math.max(0, 1 - (dist - R) / (baseR * 0.18));
-        d[i] = 3 + glow * 16;
-        d[i + 1] = 6 + glow * 34;
-        d[i + 2] = 10 + glow * 58;
+      const sx = ((px + 0.5) * SHADE_SCALE - cx) / f;
+      const g = planeInverse(sx, sy);
+      // 世界之外是深场；1× 全局视角时这条边界就是平面那张图的边
+      if (g.lon < -180 || g.lon > 180 || g.lat < -90 || g.lat > 90) {
+        d[i] = 3;
+        d[i + 1] = 5;
+        d[i + 2] = 9;
         d[i + 3] = 255;
         continue;
       }
-      let land = 0;
-      let gx = 0;
-      let gy = 0;
-      const g = unproject(ux, uy, Math.sqrt(z2));
-      land = landAt(g.lon, g.lat);
+      const land = landAt(g.lon, g.lat);
       const h0 = reliefAt(g.lon, g.lat);
-      gx = (reliefAt(g.lon + EPS, g.lat) - h0) * GAIN * land;
-      gy = (reliefAt(g.lon, g.lat + EPS) - h0) * GAIN * land;
-      let Nx = sx - gx;
-      let Ny = sy - gy;
-      let Nz = nz;
+      const gx = (reliefAt(g.lon + EPS, g.lat) - h0) * GAIN * land;
+      const gy = (reliefAt(g.lon, g.lat + EPS) - h0) * GAIN * land;
+      let Nx = -gx;
+      let Ny = -gy;
+      let Nz = 1;
       const nn = Math.hypot(Nx, Ny, Nz) || 1;
       Nx /= nn;
       Ny /= nn;
       Nz /= nn;
       const diff = Math.max(0, Nx * Lx + Ny * Ly + Nz * Lz);
-      const spec =
-        Math.pow(Math.max(0, Nx * Hx + Ny * Hy + Nz * Hz), 30) * (1 - land) * 0.34;
-      // 底色必须留出足够的灰阶空间：Lambert 的明暗差在纯黑夜面上只有几个
-      // 灰阶，肉眼读不出体积。起伏直接参与亮度调制，形成贴合球面的浮雕。
-      const limb = Math.pow(Math.max(0, nz), 1.1);
-      const lum = (0.3 + diff * 0.86) * (0.28 + 0.72 * limb) * (1 + h0 * 0.22);
-      const air = Math.pow(1 - nz, 2.2) * 0.62;
-      d[i] = (18 + land * 12) * lum + spec * 210 + air * 26;
-      d[i + 1] = (28 + land * 10) * lum + spec * 225 + air * 54;
-      d[i + 2] = (40 + land * 6) * lum + spec * 240 + air * 88;
+      // 距离雾：北边更远，更冷更淡 —— 这是斜面纵深的主要线索，不靠暗角圆斑
+      const depth = planeUnit(g.lon, g.lat).depth;
+      const fog = clamp((depth - 50) / 34, 0, 1);
+      const lum = (0.42 + diff * 0.72) * (1 - fog * 0.46) * (1 + h0 * 0.2);
+      d[i] = (17 + land * 13) * lum + fog * 4;
+      d[i + 1] = (27 + land * 11) * lum + fog * 8;
+      d[i + 2] = (39 + land * 7) * lum + fog * 13;
       d[i + 3] = 255;
     }
   }
   sctx.putImageData(img, 0, 0);
   ctx.drawImage(shade, 0, 0, L.w, L.h);
+}
+
+/** 取景框的四角透视梯形 + 印刷定位短刻：一张平面斜放在空间里。 */
+function drawSheet(ctx: CanvasRenderingContext2D, L: Layout) {
+  const corners = [
+    [SHEET.west, SHEET.south],
+    [SHEET.east, SHEET.south],
+    [SHEET.east, SHEET.north],
+    [SHEET.west, SHEET.north],
+  ].map(([lon, lat]) => P({ lon, lat }, L));
+  if (corners.some((q) => !q.ok)) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(corners[0].x, corners[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+  ctx.closePath();
+  ctx.strokeStyle = "rgba(176,198,210,0.26)";
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(206,220,226,0.48)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const q of corners) {
+    ctx.moveTo(q.x - 5, q.y);
+    ctx.lineTo(q.x + 5, q.y);
+    ctx.moveTo(q.x, q.y - 5);
+    ctx.lineTo(q.x, q.y + 5);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 /** 一串经纬度折线投到球面；按链的平均 z 让近处线粗亮、远处细淡。 */
@@ -235,15 +239,15 @@ function drawLamp(
 interface Layout {
   w: number;
   h: number;
-  /** 完整地球时的半径，只由画布尺寸决定，不随倍率变化。 */
-  baseR: number;
-  /** 实际镜头的球半径 = baseR × zoom。 */
-  R: number;
+  /** 焦距基准（像素），只由画布尺寸决定，不随倍率变化。 */
+  baseF: number;
+  /** 实际焦距 = baseF × zoom。 */
+  f: number;
   zoom: number;
-  /** 视窗中心：不随拖动变化。光照与暗角是镜头效果，锚在这里。 */
+  /** 视窗中心：不随拖动变化。俯视角与焦距是镜头属性，锚在这里。 */
   vx: number;
   vy: number;
-  /** 球心 = 视窗中心 + 平移。地理反投影、省界、站点、航线全用它。 */
+  /** 平面中心 = 视窗中心 + 平移。地理反投影、省界、站点、航线全用它。 */
   cx: number;
   cy: number;
   rulerY: number;
@@ -252,10 +256,10 @@ interface Layout {
 }
 
 /**
- * "auto" 时按取景框复算倍率。默认球心落在视窗中心（东亚），推近后中国
- * 恒在画面中央、球缘自然移出画布 —— 是地表局部视角，不是把一颗更大的
- * 地球塞进窗口。pan 把球心相对视窗平移，等价于在同一张正交投影上
- * 拖动取景窗看邻区；限制在 R 的 0.8 倍内，避免把球缘拖进画面正中。
+ * "auto" 时按取景框复算焦距。默认平面中心落在视窗中心（东亚），推近后中国
+ * 恒在画面中央、平面边界自然移出画布 —— 是地表局部视角，不是把一张更大的
+ * 图塞进窗口。pan 把平面相对视窗平移；限制在焦距的 0.34 倍内，避免把视窗
+ * 拖出取景区域。
  */
 function layoutOf(
   w: number,
@@ -264,20 +268,20 @@ function layoutOf(
   pan: { x: number; y: number },
 ): Layout {
   const rulerY = h - 30;
-  const baseR = Math.max(70, Math.min(w * 0.4, h * 0.415, (rulerY - 52) / 2));
+  const baseF = Math.max(120, Math.min(w * 0.95, h * 1.05));
   const z =
     zoom === "auto"
-      ? fitZoom(w, h, baseR)
+      ? fitZoom(w, h, baseF)
       : Math.min(ZOOM.max, Math.max(ZOOM.min, zoom));
-  const R = baseR * z;
+  const f = baseF * z;
   const vx = w / 2;
-  const vy = Math.max(baseR + 14, Math.min(h * 0.44, rulerY - baseR - 22));
-  const lim = R * 0.8;
+  const vy = Math.max(120, rulerY * 0.46);
+  const lim = f * 0.34;
   return {
     w,
     h,
-    baseR,
-    R,
+    baseF,
+    f,
     zoom: z,
     vx,
     vy,
@@ -289,10 +293,15 @@ function layoutOf(
   };
 }
 
-/** 经纬度 → 屏幕坐标；z 用于临边压暗，visible 决定是否落笔。 */
-function P(p: GeoPoint, L: Layout) {
-  const u = orthoUnit(p.lon, p.lat);
-  return { x: L.cx + u.x * L.R, y: L.cy - u.y * L.R, z: u.z, ok: u.visible };
+/** 经纬度 + 离面高度 → 屏幕坐标；深度决定构造线明暗。 */
+function P(p: GeoPoint, L: Layout, height = 0) {
+  const u = planeUnit(p.lon, p.lat, height);
+  return {
+    x: L.cx + (u.x * L.f) / u.depth,
+    y: L.cy - (u.y * L.f) / u.depth,
+    z: planeDepthTone(u.depth),
+    ok: u.ok,
+  };
 }
 
 /**
@@ -397,23 +406,18 @@ interface FlightSample {
 function flightPath(leg: OrbitLeg, L: Layout): FlightSample[] {
   const arc = leg.arc;
   const n = 96;
-  const a = P(arc[0], L);
-  const b = P(arc[arc.length - 1], L);
-  const chord = Math.hypot(b.x - a.x, b.y - a.y);
-  // 弧高相对弦长要克制：过高的抬升会让爬升段接近垂直，读起来像直升机。
-  const height = clamp(chord * 0.15 + 8, FLIGHT_MIN, FLIGHT_MAX);
+  const aw = planeUnit(arc[0].lon, arc[0].lat);
+  const bw = planeUnit(arc[arc.length - 1].lon, arc[arc.length - 1].lat);
+  const chordW = Math.hypot(bw.x - aw.x, bw.y - aw.y);
+  // 离面高度按平面上的真实弦长算，不按屏幕像素 —— 推近后抬升会随透视放大。
+  const height = clamp(chordW * 0.34 + 0.8, FLIGHT_MIN_W, FLIGHT_MAX_W);
   const pts: FlightSample[] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    const q = P(arcAt(arc, t * (arc.length - 1)), L);
-    pts.push({
-      t,
-      gx: q.x,
-      gy: q.y,
-      fx: q.x,
-      fy: Math.max(8, q.y - height * flightAltitude(t)),
-      ok: q.ok,
-    });
+    const geo = arcAt(arc, t * (arc.length - 1));
+    const g = P(geo, L);
+    const f = P(geo, L, height * flightAltitude(t));
+    pts.push({ t, gx: g.x, gy: g.y, fx: f.x, fy: f.y, ok: g.ok && f.ok });
   }
   return pts;
 }
@@ -438,37 +442,21 @@ function flightAt(pts: FlightSample[], head: number) {
 
 /* ── 静态层：一次画完，之后只作为位图合成 ─────────────────────────── */
 function drawStatic(ctx: CanvasRenderingContext2D, L: Layout, orbit: OrbitModel) {
-  const { cx, cy, vx, vy, R } = L;
-  // 手机画布半径小，端点文字会压住站点标签：只留十字，文字交给窗下图注。
-  // 用完整地球的 baseR 判定，否则一推近 compact 就会误变成桌面尺寸。
-  const compact = L.baseR < 165;
+  const { cx, cy } = L;
+  // 手机画布窄，端点文字会压住站点标签：只留十字，文字交给窗下图注。
+  const compact = L.w < 560;
 
-  // 1) 伪 3D 球面底图：逐像素反投影 + Lambert 光照 + 海陆浮雕，直接铺满画布
-  drawSphereShading(ctx, L);
+  // 1) 斜视平面底图：逐像素反投影 + 海陆浮雕 + 距离雾
+  drawPlaneShading(ctx, L);
 
-  // 2) 视场暗角：广角镜头边缘压暗，让球罩的体积感落到肉眼可见的程度
-  const vignette = ctx.createRadialGradient(
-    vx,
-    vy,
-    Math.min(L.w, L.h) * 0.16,
-    vx,
-    vy,
-    Math.max(L.w, L.h) * 0.74,
-  );
-  vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.48)");
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, L.w, L.h);
+  // 2) 取景框梯形：四边透视收敛，是「平面斜放在空间里」最直接的线索
+  drawSheet(ctx, L);
 
-  // 3) 球缘内：构造线、行政区示意线、稀疏灯点
+  // 3) 平面上的构造线、行政区示意线、稀疏灯点
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.clip();
 
-  // 经纬网：正交投影下的弧线是「这是一块球面」最直接的线索，留得比省界淡，
-  // 但不能淡到看不见；否则省界线会被读成一张平面地图。
-  ctx.strokeStyle = "rgba(150,185,205,0.10)";
+  // 经纬网：透视下向远端收敛的网格是平面的纵深线索，留得比省界淡。
+  ctx.strokeStyle = "rgba(150,185,205,0.14)";
   ctx.lineWidth = 0.7;
   for (const line of GRATICULE) {
     traceArc(ctx, line, L);
@@ -492,10 +480,10 @@ function drawStatic(ctx: CanvasRenderingContext2D, L: Layout, orbit: OrbitModel)
     drawLamp(ctx, q.x, q.y, q.z, 13 + L.zoom * 1.1, 0.72);
   }
 
-  // 构造基准轴：含胡焕庸线的整条大圆贯穿可见半球，读作结构线而非数据
+  // 构造基准轴：含胡焕庸线的直线贯穿取景框，读作结构线而非数据
   ctx.strokeStyle = "rgba(240,216,172,0.20)";
   ctx.lineWidth = 0.8;
-  traceArc(ctx, HU_GREAT_CIRCLE, L);
+  traceArc(ctx, HU_EXTENDED, L);
   ctx.stroke();
 
   // 真实航段：3 次起飞的细虚线，先于实测线段绘制，层级更弱
@@ -589,13 +577,6 @@ function drawStatic(ctx: CanvasRenderingContext2D, L: Layout, orbit: OrbitModel)
 
   ctx.restore();
 
-  // 球缘
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(148,186,212,0.30)";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
   // 时间刻度：266 条记录按真实 epoch 定位，定点亮、无定点淡
   const { rulerX0: x0, rulerX1: x1, rulerY: y } = L;
   ctx.strokeStyle = "rgba(150,180,200,0.24)";
@@ -676,7 +657,7 @@ function drawDynamic(
     ctx.strokeStyle = "rgba(226,158,116,0.10)";
     ctx.lineWidth = 4.5;
     ctx.stroke();
-    ctx.strokeStyle = "rgba(232,170,128,0.42)";
+    ctx.strokeStyle = "rgba(232,170,128,0.54)";
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
@@ -715,11 +696,11 @@ function drawDynamic(
     // 4) 当前高度：地面投影阴影 + 虚线高度杆 + 地面十字。
     //    这三笔是「飞机离地了」唯一靠得住的线索；改飞机大小只会像缩放镜头。
     ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,0.48)";
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
     ctx.beginPath();
-    ctx.ellipse(cur.gx, cur.gy + 1, 5.5, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(cur.gx, cur.gy + 1, 6.5, 2.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(240,196,150,0.38)";
+    ctx.strokeStyle = "rgba(240,196,150,0.58)";
     ctx.setLineDash([2, 3]);
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -727,7 +708,7 @@ function drawDynamic(
     ctx.lineTo(cur.fx, cur.fy);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.strokeStyle = "rgba(240,196,150,0.50)";
+    ctx.strokeStyle = "rgba(240,196,150,0.66)";
     ctx.beginPath();
     ctx.moveTo(cur.gx - 3, cur.gy);
     ctx.lineTo(cur.gx + 3, cur.gy);
@@ -1019,7 +1000,7 @@ export function OrbitGlobe({
     let panRaf = 0;
     const setPan = (x: number, y: number) => {
       const L = layoutRef.current;
-      const lim = L ? L.R * 0.8 : 300;
+      const lim = L ? L.f * 0.34 : 300;
       panRef.current = { x: clamp(x, -lim, lim), y: clamp(y, -lim, lim) };
       if (panRaf) return;
       panRaf = requestAnimationFrame(() => {

@@ -2,9 +2,10 @@
  * PLATE 0 · ORBIT / 夜航 · 纯几何与航次模型
  *
  * 与 plate.ts 一样不 import data.ts：这里只有可复算的规则，记录由 server 侧传入。
- * 球面用正交投影（orthographic），中心固定在东亚，使「腾冲 → 黑河」这条
- * 胡焕庸线以一条真实大圆弧横贯画面 —— INDEX 里那条抽象 -45° 基准轴在此还原
- * 成地球表面的测地线，是同一个母题的另一种投影。
+ * 地图是一张平放在 3D 空间里的平面，镜头从斜上方俯瞰：经纬度先落在平面上，
+ * 再由一个固定的俯视角 + 透视除法投到屏幕。因此远端被压缩、近端放大，
+ * 「腾冲 → 黑河」这条对角基准轴在平面上是一条直线，和 INDEX 的斜线同源。
+ * 飞机沿平面法线离面起飞、降落回平面，高度只改深度不改飞机尺寸。
  *
  * ⚠ 航次来自真实数据：19 条带经纬度记录按发布时间正序，相邻记录换站点才算
  *    「起飞」。只有 3 次真实起飞（ZG→CD→SH→ZG），其余 16 次是同站停留。
@@ -15,20 +16,21 @@
 
 import { HU_NE, HU_SW, type PlateRecord } from "./plate";
 
-/** 观测窗的球面参数。中心取东亚，让胡焕庸线两端都在可见半球内。 */
-export const GLOBE = {
+/** 斜视平面的世界参数。中心固定东亚，长度单位与经纬度同为「度」。 */
+export const PLANE = {
   centerLon: 112,
   centerLat: 34,
-  /** 半径相对画布短边的比例；具体半径由渲染器按尺寸算。 */
-  radiusRatio: 0.42,
-  /** 极区不画灯点：南极没有城市灯光，画上去就是伪造。 */
-  lightLatMin: -58,
-  lightLatMax: 78,
+  /** 镜头俯视角（相对平面）：90 = 正俯视的纯平面，56 = 略微斜视（默认）。 */
+  tiltDeg: 56,
+  /** 镜头到平面中心的距离。越小透视越强；66 让远端明显收窄但仍可读。 */
+  distance: 66,
+  /** 经度按中心纬度 cos 收缩，使中心区域保持近似等角，不变形。 */
+  lonScale: Math.cos(34 * Math.PI / 180),
 } as const;
 
 /**
- * 观测窗镜头。1 = 完整地球；> 1 = 把镜头推近到中国及邻区（球缘移出画面，
- * 看到的是地表局部而非一颗完整的球）。默认倍率不手填，由 fitZoom() 按
+ * 观测窗镜头。1 = 全局平面；> 1 = 把镜头推近到中国及邻区（平面边界移出画面，
+ * 看到的是地表局部而非整张图版）。默认倍率不手填，由 fitZoom() 按
  * 窗口尺寸和下面的取景框复算，所以桌面 / 手机各拿到自己合适的取景。
  */
 export const ZOOM = {
@@ -47,76 +49,73 @@ export const LEG_MS = { arrive: 1050, depart: 2100, hold: 760 } as const;
 const RAD = Math.PI / 180;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export interface GlobeUnit {
-  /** 单位球坐标，x 向东、y 向北、z 朝向观察者。 */
+export interface PlaneUnit {
+  /** 未乘焦距的屏幕横向分量：东为正。 */
   x: number;
+  /** 未乘焦距的屏幕纵向分量：北为正，渲染器翻 y。 */
   y: number;
-  z: number;
-  visible: boolean;
+  /** 沿视线的深度；越小越近，透视放大越多。 */
+  depth: number;
+  ok: boolean;
 }
 
-/** 经纬度 → 单位正交投影坐标。屏幕坐标由渲染器乘半径并翻转 y。 */
-export function orthoUnit(
-  lon: number,
-  lat: number,
-  cLon: number = GLOBE.centerLon,
-  cLat: number = GLOBE.centerLat,
-): GlobeUnit {
-  const d = (lon - cLon) * RAD;
-  const p = lat * RAD;
-  const p0 = cLat * RAD;
-  const cp = Math.cos(p);
-  const x = cp * Math.sin(d);
-  const y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * cp * Math.cos(d);
-  const z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * cp * Math.cos(d);
-  return { x, y, z, visible: z > 0 };
+const PHI = PLANE.tiltDeg * RAD;
+const SIN_PHI = Math.sin(PHI);
+const COS_PHI = Math.cos(PHI);
+const CAM_D = PLANE.distance;
+const LON_S = PLANE.lonScale;
+
+/**
+ * 经纬度 + 离面高度 → 斜视平面的透视投影（未乘焦距、未加视窗中心）。
+ * 高度沿平面法线：它同时把点往上推、往镜头拉近，所以离面感来自几何本身，
+ * 不需要缩放飞机图标，也不需要画一个假抛物线。
+ */
+export function planeUnit(lon: number, lat: number, height = 0): PlaneUnit {
+  const u = (lon - PLANE.centerLon) * LON_S;
+  const v = lat - PLANE.centerLat;
+  const depth = CAM_D + v * COS_PHI - height * SIN_PHI;
+  const up = v * SIN_PHI + height * COS_PHI;
+  return { x: u, y: up, depth, ok: depth > 4 };
 }
 
 /**
- * orthoUnit 的逆：把观察坐标系里的单位向量还原成经纬度。
- * 光照底图逐像素反投影用 —— 只有先知道这一屏像素对应地表哪一点，
- * 才能把陆地 / 海洋 / 地形起伏画成贴合球面的明暗，而不是一张平面贴图。
+ * planeUnit 在平面上的逆（高度恒为 0）：逐像素底图用。
+ * 给定归一化屏幕坐标 (x, y=北向) 反解经纬度，海陆 / 浮雕才能贴在平面上。
  */
-export function unproject(
-  x: number,
-  y: number,
-  z: number,
-  cLon: number = GLOBE.centerLon,
-  cLat: number = GLOBE.centerLat,
-): GeoPoint {
-  const l0 = cLon * RAD;
-  const p0 = cLat * RAD;
-  const sinL = Math.sin(l0);
-  const cosL = Math.cos(l0);
-  const sinP = Math.sin(p0);
-  const cosP = Math.cos(p0);
-  const vx = -x * sinL - y * sinP * cosL + z * cosP * cosL;
-  const vy = x * cosL - y * sinP * sinL + z * cosP * sinL;
-  const vz = y * cosP + z * sinP;
+export function planeInverse(x: number, y: number): GeoPoint {
+  const den = SIN_PHI - y * COS_PHI;
+  if (Math.abs(den) < 1e-4) return { lon: PLANE.centerLon, lat: PLANE.centerLat };
+  const v = (y * CAM_D) / den;
+  const depth = CAM_D + v * COS_PHI;
   return {
-    lon: Math.atan2(vy, vx) / RAD,
-    lat: Math.asin(clamp(vz, -1, 1)) / RAD,
+    lon: PLANE.centerLon + (x * depth) / LON_S,
+    lat: PLANE.centerLat + v,
   };
 }
 
+/** 相机深度 → 近亮远淡的 0..1 系数；只用于构造线的层级，不改数据。 */
+export function planeDepthTone(depth: number): number {
+  return clamp((CAM_D * 1.4 - depth) / (CAM_D * 0.75), 0, 1);
+}
+
 /**
- * 自动取景：把取景框四条边离散采样后投到单位球面，量出它占的单位宽高，
- * 再按当前画布的可用面积反推倍率。球面是弯的，只取四个角会低估跨度，
- * 所以沿边采样；倍率被 clamp 回 [min, max]，不会因极窄窗口把地球放大失真。
+ * 自动取景：把取景框四条边离散采样后投到斜视平面，量出它占的透视单位宽高，
+ * 再按当前画布的可用面积反推焦距倍率。透视让北边比南边窄，只取四角会低估
+ * 跨度，所以沿边采样；倍率被 clamp 回 [min, max]，不会因极窄窗口失真。
  */
-export function fitZoom(w: number, h: number, baseR: number): number {
+export function fitZoom(w: number, h: number, baseF: number): number {
   const { west, east, south, north } = ZOOM.focus;
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
   const sample = (lon: number, lat: number) => {
-    const u = orthoUnit(lon, lat);
-    if (!u.visible) return;
-    minX = Math.min(minX, u.x);
-    maxX = Math.max(maxX, u.x);
-    minY = Math.min(minY, u.y);
-    maxY = Math.max(maxY, u.y);
+    const u = planeUnit(lon, lat);
+    if (!u.ok) return;
+    minX = Math.min(minX, u.x / u.depth);
+    maxX = Math.max(maxX, u.x / u.depth);
+    minY = Math.min(minY, u.y / u.depth);
+    maxY = Math.max(maxY, u.y / u.depth);
   };
   const N = 28;
   for (let i = 0; i <= N; i++) {
@@ -132,7 +131,7 @@ export function fitZoom(w: number, h: number, baseR: number): number {
   const availW = Math.max(120, (w - 44) * ZOOM.pad);
   const availH = Math.max(120, (h - 74) * ZOOM.pad);
   return clamp(
-    Math.min(availW / (spanX * baseR), availH / (spanY * baseR)),
+    Math.min(availW / (spanX * baseF), availH / (spanY * baseF)),
     ZOOM.min,
     ZOOM.max,
   );
@@ -189,23 +188,17 @@ export const HU_ARC: GeoPoint[] = greatCircle(
 );
 
 /**
- * 含胡焕庸线的整条大圆，向两端延拓到可见半球的球缘。
- * 它是一条构造基准轴（相当于 INDEX 那条贯穿图版的 -45° 线），不是数据：
- * 实测的腾冲—黑河线段会另以亮线叠在上面，两者层级明确。
+ * 含胡焕庸线的构造轴，在平面上沿实测段向两端直线延拓。
+ * 它相当于 INDEX 那条贯穿图版的 -45° 线，不是数据：实测的腾冲—黑河线段
+ * 会另以亮线叠在上面，两者层级明确。平面投影下它是直线，透视后仍收敛。
  */
-export const HU_GREAT_CIRCLE: GeoPoint[] = (() => {
-  const a = toVec(HU_SW.lon, HU_SW.lat);
-  const b = toVec(HU_NE.lon, HU_NE.lat);
-  const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
-  // 与 a 正交、且落在 a–b 大圆平面内的单位向量
-  const w = [b[0] - dot * a[0], b[1] - dot * a[1], b[2] - dot * a[2]];
-  const n = Math.hypot(w[0], w[1], w[2]) || 1;
+export const HU_EXTENDED: GeoPoint[] = (() => {
+  const dLon = HU_NE.lon - HU_SW.lon;
+  const dLat = HU_NE.lat - HU_SW.lat;
   const out: GeoPoint[] = [];
-  for (let i = 0; i <= 360; i++) {
-    const t = i * Math.PI / 180;
-    const c = Math.cos(t);
-    const s = Math.sin(t);
-    out.push(fromVec([c * a[0] + (s * w[0]) / n, c * a[1] + (s * w[1]) / n, c * a[2] + (s * w[2]) / n]));
+  for (let i = 0; i <= 160; i++) {
+    const t = -0.9 + (i / 160) * 2.8;
+    out.push({ lon: HU_SW.lon + dLon * t, lat: HU_SW.lat + dLat * t });
   }
   return out;
 })();

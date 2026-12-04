@@ -443,3 +443,21 @@ root layout 把 `GlobalNav`（z 80）、`PageTransition` 幕布（z 90）、`Dro
 **验收**：新增 `_flight_click.cjs` **24/24 PASS**——直接从源码求值 `flightAltitude`，断言两端严格为 0、端点斜率 `< 0.04`、二阶差分有界、中段平飞、升降对称；再在浏览器里点击上海 / 自贡 / 成都，断言自选态、起点 → 终点、真实坐标、飞行中画面变化、飞完停驻、点当前站点不飞、拖时间尺退出、390px 触屏可点、零 page error。`_plate_interact.cjs` 仍 56/56（把「暖色像素增加」换成弧高与连续切向的源码断言——弧高压低后像素总数不再单调增长），`_intro_reg.cjs` 56/56；lint 0 / tsc 0 / 构建 293/293。
 
 证据图：`flight-click-enroute.webp`、`flight-smooth-frames.webp`（6 帧条带，可逐帧追踪飞机朝向）、`flight-click-mobile.webp`、`flight-click-probe.json`。**本阶段依然没有生成任何 AI 图片。**
+
+### 12.18 夜航：地图从球面改成斜视平面（用户「地图仍然是一个平面，不过是 3d 空间中稍微往下俯瞰的一个斜视的平面，然后飞机的起飞和降落都是在这个平面之上的。这是我真正想表达的意思。」）
+
+之前所有「伪 3D」都是球面正交投影加临边暗角：明暗梯度、大气辉光、临边压暗一起把地图读成一颗球。用户要的不是球，是**一张平放在空间里、从斜上方俯瞰的图版**——所以换的是几何模型，不是加图层。
+
+**模型层（`src/lib/plate-orbit.ts`）。** 删除 `GLOBE`、`orthoUnit()`、`unproject()` 与球面版 `fitZoom()`，换成 `PLANE = { centerLon: 112, centerLat: 34, tiltDeg: 56, distance: 66, lonScale: cos(34°) }` 与 `planeUnit(lon, lat, height)`：经纬度先落到平面，再按固定俯视角 + 透视除法投到屏幕，返回 `{ x, y, depth, ok }`。`planeInverse(x, y)` 是它在高度 0 时的逆，供逐像素底图反解经纬度。`planeDepthTone(depth)` 只给构造线分级，不改数据。胡焕庸构造轴 `HU_EXTENDED` 在平面上是直线延拓；实测段 `HU_ARC` 与真实航段仍走大圆采样——**地面航迹是真实地理路径，只是画在平面上**。
+
+**渲染层（`OrbitGlobe.tsx`）。** `drawPlaneShading()` 用半分辨率逐像素反投影：海陆色差 + 确定性浮雕法线 + 距离雾（`fog = clamp((depth - 50) / 34, 0, 1)`，北边更远更冷更淡），**没有临边、没有大气辉光**——那两样会把平面读回球。`drawSheet()` 画取景框四角的透视梯形与印刷定位十字，「一张斜放的平面」直接可读；经纬网在透视下向远端收敛，是纵深的主要线索。
+
+**飞机离面。** `flightPath()` 的离面高度改成**平面世界单位**（`clamp(弦长 × 0.34 + 0.8, 2.2, 9.5)` 度），由 `planeUnit(lon, lat, height)` 沿平面法线抬升——高度同时把点往上推、往镜头拉近，离面感来自几何本身，不缩放图标、不画假抛物线。飞机本体尺寸恒定；地面投影、虚线高度杆、地面十字、彗尾四层保留，起降两端高度严格为 0，所以起飞与降落都发生在这张平面之上。
+
+**文案。** `plate.ts` 全部「球面 / 大圆」措辞改为「斜视平面」：`斜视平面 · 程序化光照示意 · 省界为简化线，非标准地图`、`地图为斜视平面示意 · 暖光为地理参照城市 · 环形标记为档案定点`。
+
+**验收（生产静态导出 `out/`）**：tsc 0 / eslint 0 / 构建 293/293。`_orbit_plane.cjs` **22/22 PASS**——含「线条水平跨度远端窄于近端」这条透视断言（`_orbit_plane_profile.cjs` 实测 470px → 740px，约 1.57×）；AUTO 在 1440×900 下为 1.2×，受宽度限制，南缘近端占画布宽 83%。`_flight_click.cjs` 24/24、`_plate_interact.cjs` 56/56、`_intro_reg.cjs` 56/56 全 PASS、零 page error。`_orbit_plane_flight.cjs` 抓 6 帧长航段（自贡 → 上海），逐帧可见爬升、垂直高度杆、地面投影与平滑下降。
+
+> 平面版没有「倍率读数」可断言——12.15 已把 `×2.3` 从界面删掉，探针改读滑块值。
+
+证据图：`plane-desktop-auto.png`、`plane-global-1x.png`、`plane-max-6x.png`、`plane-mobile-390.png`、`flight-montage.png`、`flight-f3-zoom.png`。**本阶段依然没有生成任何 AI 图片。**
