@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 不进 public/，故 sync 标志为 false —— 但 URL 必须在这里登记。）
     { url: `${siteUrl}/vacuum-salt/`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/salt-plant-3d/`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteUrl}/salt-of-life/`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/lab/salt-particle`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];
 
