@@ -192,6 +192,14 @@ export default function Home() {
     status?: string;
   }[] = [
     {
+      // 生命之盐项目回顾展云展厅：独立子站 /salt-of-life/（静态页，sync-sites 同步）。
+      href: "/salt-of-life/",
+      code: t(lang, "saltOfLifeLabel"),
+      title: t(lang, "saltOfLifeTitle"),
+      desc: t(lang, "saltOfLifeDesc"),
+      status: t(lang, "saltOfLifeStatus"),
+    },
+    {
       // vacuum-salt 是独立 Next app（r3f + three），basePath 就是 /vacuum-salt，
       // 所以它天然是目录形式，不需要为 canonical 另作处理。
       href: "/vacuum-salt/",
