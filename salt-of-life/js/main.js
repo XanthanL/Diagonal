@@ -64,6 +64,7 @@
       ticking = false;
       if (bar) bar.classList.toggle("scrolled", window.scrollY > 10);
       updateCurrent();
+      applyParallax();
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -88,6 +89,75 @@
       });
     }, { rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
     reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- 视差滚动 ----------
+     两层速度不同的元素随滚动产生相对位移：
+     - data-para-abs：位移 = scrollY * speed（首屏层，滚出时分层）
+     - 其余：位移 = (scrollY - 元素中心过视口中线的位置) * speed（正文内背景 / 前景层）
+     正 speed 慢于滚动（背景），负 speed 快于滚动（前景）；只写 transform。 */
+  var paraEls = Array.prototype.slice.call(doc.querySelectorAll("[data-para]"));
+  var mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var paraOn = paraEls.length > 0 && !(mqReduce && mqReduce.matches);
+  var paraItems = [];
+  var paraRaf = 0;
+
+  function applyParallax() {
+    if (!paraOn || !paraItems.length) return;
+    var y = window.scrollY;
+    for (var i = 0; i < paraItems.length; i++) {
+      var it = paraItems[i];
+      var off = (it.abs ? y : y - it.anchor) * it.speed;
+      if (off > it.max) off = it.max;
+      else if (off < -it.max) off = -it.max;
+      it.el.style.transform = "translate3d(0," + off.toFixed(1) + "px,0)";
+    }
+  }
+
+  function layoutParallax() {
+    if (!paraOn) return;
+    var vh = window.innerHeight;
+    paraItems = paraEls.map(function (el) {
+      var abs = el.hasAttribute("data-para-abs");
+      el.style.transform = "";
+      var r = el.getBoundingClientRect();
+      var top = r.top + window.scrollY;
+      var maxAttr = parseFloat(el.getAttribute("data-para-max") || "");
+      return {
+        el: el,
+        speed: parseFloat(el.getAttribute("data-para")) || 0,
+        abs: abs,
+        anchor: top + r.height / 2 - vh / 2,
+        max: maxAttr > 0 ? maxAttr : vh * (abs ? 0.55 : 0.22)
+      };
+    });
+    applyParallax();
+  }
+
+  function clearParallax() {
+    paraItems.forEach(function (it) { it.el.style.transform = ""; });
+    paraItems = [];
+  }
+
+  if (paraOn) {
+    layoutParallax();
+    window.addEventListener("load", layoutParallax);
+    window.addEventListener("resize", function () {
+      window.cancelAnimationFrame(paraRaf);
+      paraRaf = window.requestAnimationFrame(layoutParallax);
+    });
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(layoutParallax);
+    }
+    if (mqReduce) {
+      var onReduceChange = function () {
+        paraOn = !mqReduce.matches;
+        if (paraOn) layoutParallax();
+        else clearParallax();
+      };
+      if (mqReduce.addEventListener) mqReduce.addEventListener("change", onReduceChange);
+      else if (mqReduce.addListener) mqReduce.addListener(onReduceChange);
+    }
   }
 
   /* ---------- 物件卡线索 ---------- */

@@ -235,6 +235,7 @@ section { scroll-margin-top: var(--bar-h); }
   grid-template-columns: minmax(0, 1fr) clamp(200px, 21vw, 300px);
   gap: clamp(24px, 3.6vw, 52px);
   align-items: stretch;
+  overflow: hidden;
 }
 
 .hero-main {
@@ -469,9 +470,43 @@ section { scroll-margin-top: var(--bar-h); }
 .sec {
   padding: clamp(76px, 9vw, 140px) 0;
   position: relative;
+  overflow: clip;
 }
 .sec-dark { background: var(--dark); color: var(--paper); }
 .sec-red { background: var(--red); color: var(--paper); }
+.sec > .wrap { position: relative; z-index: 1; }
+
+/* 视差背景层：章节巨型数字，比正文移动更慢 */
+.sec-deco {
+  position: absolute;
+  top: clamp(4px, 0.8vw, 14px);
+  right: calc(var(--pad) * -0.18);
+  z-index: 0;
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(11rem, 30vw, 30rem);
+  line-height: 0.72;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+  opacity: 0.075;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.sec-red .sec-deco {
+  -webkit-text-stroke-color: var(--paper);
+  opacity: 0.16;
+}
+
+/* 视差滚动层 */
+[data-para] { will-change: transform; }
+
+/* 02 云展厅：去掉标题说明后让 3D 窗口吃满版面 */
+#hall {
+  padding-top: clamp(48px, 5.6vw, 88px);
+  padding-bottom: clamp(48px, 5.6vw, 88px);
+}
 
 .sec-head { margin-bottom: clamp(34px, 4.8vw, 68px); }
 .sh-top {
@@ -633,7 +668,7 @@ section { scroll-margin-top: var(--bar-h); }
    ========================================================================== */
 .hall-frame {
   position: relative;
-  height: clamp(440px, 70vh, 740px);
+  height: clamp(540px, 84vh, 920px);
   border: 1px solid rgba(250, 250, 248, 0.18);
   background: radial-gradient(ellipse at 50% 38%, #18181d 0%, #0c0c0e 72%);
   overflow: hidden;
@@ -1845,7 +1880,7 @@ body.walk-on #hall-canvas { cursor: crosshair; }
   .zone-cols { grid-template-columns: 1fr; }
   .obj-cards { grid-template-columns: 1fr 1fr; }
 
-  .hall-frame { height: clamp(380px, 62vh, 560px); }
+  .hall-frame { height: clamp(460px, 74vh, 660px); }
   .hall-dock {
     display: flex;
     overflow-x: auto;
@@ -1896,6 +1931,13 @@ body.walk-on #hall-canvas { cursor: crosshair; }
   .tb-date { display: none; }
   .obj-card { font-size: 0.98rem; }
   .sec { padding: 64px 0; }
+  #hall { padding-top: 44px; padding-bottom: 48px; }
+  .sec-deco {
+    top: 6px;
+    right: -0.1em;
+    font-size: 54vw;
+    opacity: 0.06;
+  }
 }
 
 @media (max-width: 420px) {
@@ -1912,6 +1954,7 @@ body.walk-on #hall-canvas { cursor: crosshair; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
+  [data-para] { transform: none !important; will-change: auto; }
   .marquee-track, .stamp-rot { animation: none; }
   .hall-panel, .postcard, .obj-story.is-swap { animation: none; }
   .hbtn, .hero-cta, .pc-btn, .zone-link, .obj-card, .pc-prompt { transition: none; }
