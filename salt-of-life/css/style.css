@@ -1959,3 +1959,366 @@ body.walk-on #hall-canvas { cursor: crosshair; }
   .hall-panel, .postcard, .obj-story.is-swap { animation: none; }
   .hbtn, .hero-cta, .pc-btn, .zone-link, .obj-card, .pc-prompt { transition: none; }
 }
+
+/* ============================================================================
+   场景眉标 / 自由探索按钮（基础样式，无 JS 时也成立）
+   ========================================================================== */
+.scene-mini {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1.5px solid var(--ink);
+  padding-top: 13px;
+  margin-bottom: clamp(18px, 3.6vh, 36px);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.scene-mini .sm-k { color: var(--ink); }
+.scene-mini .sm-c { color: var(--red); font-weight: 700; }
+.hbtn-live { display: none; }
+
+/* ============================================================================
+   DECK —— 缩放推进（zoom scroll）
+   仅在 html.deck（JS 正常且未开启减少动效）时生效；
+   其余情况页面保持普通长页（scenes 退化为普通区块）。
+   ========================================================================== */
+.deck-spacer, .deck-rail, .deck-nav, .deck-hint { display: none; }
+
+html.deck { scroll-behavior: auto; background: var(--paper); }
+html.deck body { overflow-x: hidden; }
+html.deck .deck-spacer { display: block; width: 1px; pointer-events: none; }
+
+/* 每一层 = 固定在视口上的整屏舞台，JS 按滚动进度驱动 scale / opacity */
+html.deck .scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+html.deck .scene.is-on { visibility: visible; }
+html.deck .scene.is-front { pointer-events: auto; }
+html.deck .scene.sec-dark,
+html.deck .scene.site-foot { background: var(--dark); }
+html.deck .scene.sec-red { background: var(--red); }
+
+/* 场景内版心：整屏居中，顶栏让位 */
+html.deck .scene.sec {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+html.deck .scene > .wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(var(--bar-h) + clamp(10px, 2.8vh, 36px));
+  padding-bottom: clamp(20px, 4vh, 56px);
+}
+html.deck .hero.scene { display: flex; flex-direction: column; }
+@media (min-width: 901px) {
+  /* 桌面矮屏（如 1366×768）按视口高约束标题，避免三行标题把首屏底部顶出视口 */
+  html.deck .hero-title { font-size: clamp(2.8rem, min(10.5vw, 17vh), 9rem); }
+}
+
+/* 整层缩放入场已足够，场景内不再逐元素揭示，避免切换时闪空 */
+html.deck .reveal { opacity: 1; transform: none; transition: none; }
+
+/* 章节标题在整屏里按高度收紧 */
+html.deck .sec-head { margin-bottom: clamp(14px, 3vh, 40px); }
+html.deck .sh-title { font-size: clamp(1.9rem, min(5vw, 6.4vh), 4.4rem); }
+
+/* 01 缘起 */
+html.deck .origin-grid { margin-bottom: 0; }
+html.deck .origin-lead { font-size: clamp(1.15rem, min(2.4vw, 3.7vh), 2.3rem); }
+html.deck .stance { padding: clamp(18px, min(2.4vw, 3.4vh), 32px); }
+html.deck .aims { border-top: 1px solid var(--line-strong); }
+html.deck .aim { padding: clamp(9px, 1.9vh, 20px) 0; }
+html.deck .aim-b { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); }
+html.deck .aim-b h3 { font-size: clamp(1rem, min(1.4vw, 2.3vh), 1.28rem); }
+html.deck .aim-b p { font-size: clamp(12.5px, min(1.02vw, 1.62vh), 14.5px); line-height: 1.74; }
+
+/* 02 云展厅：3D 舞台吃满整层 */
+html.deck #hall > .wrap {
+  justify-content: flex-start;
+  max-width: none;
+  padding: calc(var(--bar-h) + 10px) clamp(12px, 1.8vw, 26px) 56px;
+}
+html.deck #hall .hall-frame { flex: 1 1 auto; height: auto; min-height: 0; }
+html.deck #hall .hall-dock { flex: none; margin-top: 10px; }
+html.deck #btn-explore { display: inline-flex; align-items: center; }
+html.deck #btn-explore.is-on { background: var(--red); border-color: var(--red); color: var(--paper); }
+html.deck body:not(.hall-live) #hall-canvas { cursor: pointer; }
+html.deck body.hall-live #hall-canvas { cursor: grab; }
+html.deck body.hall-live #hall-canvas:active { cursor: grabbing; }
+
+/* 03 五个板块 */
+html.deck .zone {
+  padding: 0;
+  grid-template-columns: clamp(96px, 12vw, 176px) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 48px);
+  align-items: center;
+}
+html.deck .zone:last-child { border-bottom: 0; }
+html.deck .zone-side { position: static; }
+html.deck .zone-letter { font-size: clamp(3rem, min(7vw, 10vh), 6rem); }
+html.deck .zone-letter-sm { font-size: clamp(2.4rem, min(5.4vw, 8vh), 4.8rem); }
+html.deck .zone-title { font-size: clamp(1.55rem, min(3.2vw, 4.6vh), 2.8rem); }
+html.deck .zone-head { margin-bottom: 10px; }
+html.deck .zone-p { font-size: clamp(13px, min(1.06vw, 1.66vh), 15px); line-height: 1.8; }
+html.deck .zone-cols { margin-top: 4px; }
+html.deck .zone-formula { font-size: clamp(1.15rem, min(2.1vw, 3.2vh), 1.9rem); margin-top: 0; }
+html.deck .tag-list { margin-top: 12px; }
+html.deck .zone-way { margin-top: 12px; }
+html.deck .zone-fine { font-size: 11.5px; line-height: 1.66; }
+html.deck .chip { padding: 5px 9px; font-size: 11.5px; }
+html.deck .q-line { margin: 8px 0 10px; font-size: clamp(1.02rem, min(1.42vw, 2.2vh), 1.3rem); }
+html.deck .dot-legend { margin-top: 8px; }
+html.deck #zone-story .obj-picker { margin-top: 0; }
+html.deck #zone-story .tech-note { margin-top: 16px; }
+html.deck #zone-fb .zone-link { margin-top: 16px; }
+
+/* 04 MMPC */
+html.deck .mmpc-lead {
+  font-size: clamp(1.05rem, min(1.7vw, 2.6vh), 1.5rem);
+  margin-bottom: clamp(14px, 3vh, 44px);
+}
+html.deck .mmpc-step { padding: clamp(8px, 1.5vh, 18px) 0; }
+html.deck .ms-name { font-size: clamp(1.7rem, min(4.2vw, 6.2vh), 3.7rem); }
+
+/* 05 伦理 */
+html.deck .eth { padding: clamp(10px, 1.7vh, 18px) 0 clamp(12px, 2vh, 22px); }
+html.deck .eth-body h3 { font-size: clamp(1.05rem, min(1.45vw, 2.2vh), 1.35rem); }
+html.deck .eth-body p { margin-top: 4px; font-size: clamp(12.5px, min(0.98vw, 1.62vh), 14px); line-height: 1.72; }
+
+/* 06 明信片 */
+html.deck #postcard .sec-head { margin-bottom: clamp(12px, 2.4vh, 30px); }
+html.deck #postcard .sh-title { font-size: clamp(1.8rem, min(4.4vw, 6vh), 3.5rem); }
+html.deck #postcard .sh-desc { margin-top: 12px; font-size: 13.5px; line-height: 1.75; }
+html.deck .pc-grid { gap: clamp(20px, 3.4vw, 52px); }
+html.deck .pc-input { min-height: 96px; padding: 11px 14px; }
+html.deck .pc-placeholder, html.deck .postcard { min-height: clamp(190px, 30vh, 300px); }
+html.deck .pc-prompt { padding: 7px 11px; }
+html.deck .pc-prompts { margin-bottom: 12px; }
+
+/* 页脚 = 最后一层 */
+html.deck .site-foot { padding: 0; }
+html.deck .site-foot > .wrap {
+  padding-top: calc(var(--bar-h) + 8px);
+  padding-bottom: 16px;
+  justify-content: center;
+}
+html.deck .foot-title { margin-top: 8px; font-size: clamp(1.9rem, min(5.4vw, 7vh), 4.6rem); }
+html.deck .foot-grid { margin-top: clamp(14px, 2.4vh, 34px); padding-top: 16px; }
+html.deck .foot-bottom { margin-top: clamp(12px, 2vh, 26px); padding-top: 12px; }
+
+/* 进度轨 / 步进按钮 / 滚动提示 —— 固定在最上层，反色显示 */
+html.deck .deck-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  position: fixed;
+  right: clamp(8px, 1.4vw, 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 70;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.deck-tick {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  width: 34px;
+  height: 13px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+.deck-tick i {
+  display: block;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.38;
+  transition: width 0.25s var(--ease), opacity 0.25s ease;
+}
+.deck-tick:hover i { opacity: 0.82; }
+.deck-tick.is-on i { width: 28px; opacity: 1; }
+
+html.deck .deck-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  right: clamp(10px, 1.6vw, 22px);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 75;
+  mix-blend-mode: difference;
+  color: #fff;
+  transition: opacity 0.35s var(--ease);
+}
+html.deck.deck-top .deck-nav { opacity: 0; pointer-events: none; }
+.deck-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.78;
+  transition: opacity 0.2s ease, transform 0.16s var(--ease);
+}
+.deck-btn:hover { opacity: 1; }
+.deck-btn:active { transform: scale(0.94); }
+.deck-btn:disabled { opacity: 0.25; cursor: default; }
+.deck-count {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.deck-count b { font-weight: 500; font-size: 11px; }
+
+html.deck .deck-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 50%;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 74;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.deck-hint i {
+  width: 1px;
+  height: 26px;
+  background: var(--ink-2);
+  transform-origin: top center;
+  animation: deckHintLine 1.9s var(--ease) infinite;
+}
+@keyframes deckHintLine {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+html.deck .deck-hint.is-off { opacity: 0; transform: translateX(-50%) translateY(8px); }
+
+/* ---- Deck 响应式 ---- */
+@media (max-width: 1080px) {
+  html.deck .origin-lead { font-size: clamp(1.05rem, min(2.2vw, 3.2vh), 1.8rem); }
+}
+@media (max-width: 900px) {
+  html.deck .deck-rail { display: none; }
+}
+@media (max-width: 820px) {
+  html.deck .zone { grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  html.deck .zone-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  html.deck .zone-letter { font-size: 2.8rem; }
+  html.deck .zone-letter-sm { font-size: 2.2rem; }
+  html.deck .zone-idx { margin-top: 0; }
+  html.deck #hall > .wrap { padding: calc(var(--bar-h) + 8px) 10px 54px; }
+  html.deck #postcard .pc-grid { grid-template-columns: 1fr; gap: 14px; }
+  html.deck #postcard .pc-placeholder { min-height: 0; padding: 14px; }
+  html.deck #postcard .postcard { min-height: 0; }
+  html.deck .pc-note { margin-top: 10px; }
+  html.deck .foot-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 720px) {
+  html.deck .scene > .wrap {
+    padding-top: calc(var(--bar-h) + 8px);
+    padding-bottom: 52px;
+  }
+  html.deck .aim { padding: 10px 0; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
+  html.deck .aim-b { grid-template-columns: 1fr; gap: 4px; }
+  html.deck .aim-b p { font-size: 12.5px; line-height: 1.7; }
+  html.deck .mmpc-step:nth-child(n) { padding-left: 0; }
+  html.deck .ms-name { font-size: clamp(1.5rem, 6.2vw, 2rem); }
+  html.deck .mmpc-lead { font-size: 1.02rem; line-height: 1.6; margin-bottom: 14px; }
+  html.deck .ethics-list { grid-template-columns: 1fr; }
+  html.deck .eth { padding: 9px 0 11px; }
+  html.deck .eth:nth-last-child(-n + 2) { border-bottom: 0; }
+  html.deck .eth:last-child { border-bottom: 1px solid var(--ink); }
+  html.deck .zone-p { font-size: 13px; line-height: 1.74; }
+  html.deck .zone-way { font-size: 12px; }
+  html.deck .obj-cards { grid-template-columns: 1fr 1fr; }
+  html.deck .obj-card { padding: 9px 6px; font-size: 0.92rem; }
+  html.deck .obj-stage { min-height: 50px; padding: 11px 13px; }
+  html.deck .obj-story { font-size: 0.98rem; }
+  html.deck .tech-note { margin-top: 12px; padding-left: 12px; }
+  html.deck .tech-note p:last-child { font-size: 12px; line-height: 1.68; }
+  html.deck .chip { padding: 4px 7px; font-size: 10.5px; }
+  html.deck .dot-legend { font-size: 9.5px; gap: 4px 14px; }
+  html.deck .zone-fine { font-size: 10.5px; line-height: 1.58; margin-top: 8px; }
+  html.deck .q-line { margin: 6px 0 8px; font-size: 1rem; }
+  html.deck .zone-cols { gap: 10px; }
+  html.deck .sub-h { font-size: 1rem; margin-bottom: 5px; }
+  html.deck .eth-body h3 { font-size: 1.02rem; }
+  html.deck .eth-body p { font-size: 12.5px; line-height: 1.68; }
+  html.deck #postcard .sh-title { font-size: 1.6rem; }
+  html.deck #postcard .sh-title br { display: none; }
+  html.deck #postcard .sh-desc { font-size: 12px; line-height: 1.66; margin-top: 8px; }
+  html.deck #postcard .pc-prompt-k { margin-bottom: 7px; }
+  html.deck #postcard .pc-prompts { gap: 6px; margin-bottom: 10px; }
+  html.deck #postcard .pc-prompt { font-size: 11.5px; padding: 6px 9px; }
+  html.deck #postcard .pc-label { margin-bottom: 5px; }
+  html.deck #postcard .pc-input { min-height: 82px; padding: 9px 12px; font-size: 1rem; line-height: 1.5; }
+  html.deck #postcard .pc-row { margin-top: 10px; gap: 12px; }
+  html.deck #postcard .pc-btn { padding: 10px 15px; }
+  html.deck #postcard .pc-hint { margin-top: 7px; font-size: 11px; }
+  html.deck #postcard .pcp-no { font-size: 9px; letter-spacing: 0.16em; }
+  html.deck #postcard .pc-placeholder p { font-size: 1.25rem; }
+  html.deck #postcard .pc-placeholder span:last-child { font-size: 11.5px; }
+  html.deck #postcard .postcard { padding: 16px 16px 14px 20px; }
+  html.deck #postcard .pcard-quote { margin: 14px 0; font-size: 1.1rem; line-height: 1.5; }
+  html.deck #postcard .pc-note { font-size: 11px; line-height: 1.6; }
+  html.deck .foot-grid { margin-top: 14px; padding-top: 12px; gap: 12px; }
+  html.deck .foot-team dl > div { padding: 5px 0; }
+  html.deck .foot-title { font-size: 1.9rem; }
+  html.deck .foot-bottom { margin-top: 12px; padding-top: 10px; }
+  html.deck .scene-mini { margin-bottom: 14px; padding-top: 10px; font-size: 9.5px; letter-spacing: 0.14em; }
+  html.deck .deck-hint { font-size: 9.5px; bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 420px) {
+  html.deck .zone-letter { font-size: 2.4rem; }
+  html.deck .obj-cards { gap: 5px; }
+}
