@@ -116,8 +116,8 @@ const VIEWS = {
   D: { p: [0.95, 2.15, -0.35], t: [-1.42, 1.02, -2.25] },
   C: { p: [-0.45, 2.0, 0.78], t: [1.4, 0.72, 0.11] },
   E: { p: [0.11, 1.85, 0.45], t: [0.11, 1.58, -2.72] },
-  F: { p: [0.62, 1.5, -1.15], t: [0.62, 0.62, 0.86] },
-  FB: { p: [0.68, 1.85, 3.0], t: [0.6, 0.6, 1.02] },
+  F: { p: [0.62, 1.75, -1.15], t: [0.62, 1.22, 0.86] },
+  FB: { p: [0.68, 1.85, 3.0], t: [0.6, 1.2, 1.02] },
 };
 
 /* 机位锚点（三维标签与点位高亮环）：ring = [x, z, radius] */
@@ -127,8 +127,8 @@ const ANCHORS = {
   C: { label: [1.36, 1.06, 0.11], ring: [0.95, 0.11, 0.4] },
   D: { label: [-1.42, 2.0, -2.25], ring: [-0.92, -2.25, 0.42] },
   E: { label: [0.11, 2.18, -2.66], ring: [0.11, -1.95, 0.5] },
-  F: { label: [0.45, 1.22, 0.84], ring: [0.45, 0.3, 0.45] },
-  FB: { label: [0.82, 1.12, 1.04], ring: [0.95, 1.42, 0.4] },
+  F: { label: [0.45, 1.72, 0.84], ring: [0.45, 0.3, 0.45] },
+  FB: { label: [0.82, 1.72, 1.04], ring: [0.95, 1.42, 0.4] },
 };
 
 /* ---------------------------------------------------------------------------
@@ -956,13 +956,13 @@ function initScene() {
   }
   function dotBoard(cx, seed, title) {
     const bw = 0.74;
-    addBox(gF, bw, 0.86, 0.05, cx, 0.54, 0.865, C.paper, { edges: true, zone: "F" });
-    addBox(gF, bw, 0.045, 0.015, cx, 0.945, 0.836, C.red, { zone: "F", cast: false });
+    addBox(gF, bw, 0.86, 0.05, cx, 1.14, 0.865, C.paper, { edges: true, zone: "F" });
+    addBox(gF, bw, 0.045, 0.015, cx, 1.545, 0.836, C.red, { zone: "F", cast: false });
     const titlePlane = new THREE.Mesh(
       new THREE.PlaneGeometry(bw - 0.1, ((bw - 0.1) * 84) / 512),
       new THREE.MeshBasicMaterial({ map: dotTitleTex(title), transparent: true })
     );
-    titlePlane.position.set(cx, 0.855, 0.837);
+    titlePlane.position.set(cx, 1.455, 0.837);
     titlePlane.rotation.y = Math.PI;
     gF.add(titlePlane);
     const dotGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.016, 18);
@@ -970,7 +970,7 @@ function initScene() {
       const red = (i * 7 + seed * 3) % 4 === 0;
       const m = new THREE.Mesh(dotGeo, stdMat(red ? C.red : C.ink, 0.6));
       m.rotation.x = Math.PI / 2;
-      m.position.set(cx - 0.24 + (i % 4) * 0.16, 0.68 - Math.floor(i / 4) * 0.2, 0.834);
+      m.position.set(cx - 0.24 + (i % 4) * 0.16, 1.28 - Math.floor(i / 4) * 0.2, 0.834);
       m.userData.zone = "F";
       pickables.push(m);
       gF.add(m);
@@ -986,7 +986,7 @@ function initScene() {
   /* ---- FB 可能的以后（隔墙正面，朝入口 +z） ---- */
   const gFB = new THREE.Group();
   world.add(gFB);
-  addBox(gFB, 1.3, 0.84, 0.04, 0.55, 0.56, 1.02, C.paper, { edges: true, zone: "FB" });
+  addBox(gFB, 1.3, 0.84, 0.04, 0.55, 1.16, 1.02, C.paper, { edges: true, zone: "FB" });
   const fbTitle = makeCanvasTexture(512, 84, function (g, w, h) {
     g.clearRect(0, 0, w, h);
     g.fillStyle = "#1A1A1A";
@@ -999,14 +999,14 @@ function initScene() {
     new THREE.PlaneGeometry(1.14, (1.14 * 84) / 512),
     new THREE.MeshBasicMaterial({ map: fbTitle.tex, transparent: true })
   );
-  fbTitlePlane.position.set(0.55, 0.88, 1.041);
+  fbTitlePlane.position.set(0.55, 1.48, 1.041);
   gFB.add(fbTitlePlane);
   // 板上明信片小样
-  addBox(gFB, 0.17, 0.22, 0.012, 0.14, 0.52, 1.047, C.red, { rotZ: 0.05, zone: "FB", cast: false });
-  addBox(gFB, 0.17, 0.2, 0.012, 0.38, 0.5, 1.047, C.ink, { rotZ: -0.04, zone: "FB", cast: false });
-  addBox(gFB, 0.17, 0.22, 0.012, 0.62, 0.53, 1.047, C.paper, { rotZ: 0.08, zone: "FB", edges: true, cast: false });
-  addBox(gFB, 0.17, 0.2, 0.012, 0.86, 0.5, 1.047, C.red, { rotZ: -0.07, zone: "FB", cast: false });
-  addBox(gFB, 0.17, 0.21, 0.012, 1.08, 0.52, 1.047, C.ink, { rotZ: 0.04, zone: "FB", cast: false });
+  addBox(gFB, 0.17, 0.22, 0.012, 0.14, 1.12, 1.047, C.red, { rotZ: 0.05, zone: "FB", cast: false });
+  addBox(gFB, 0.17, 0.2, 0.012, 0.38, 1.1, 1.047, C.ink, { rotZ: -0.04, zone: "FB", cast: false });
+  addBox(gFB, 0.17, 0.22, 0.012, 0.62, 1.13, 1.047, C.paper, { rotZ: 0.08, zone: "FB", edges: true, cast: false });
+  addBox(gFB, 0.17, 0.2, 0.012, 0.86, 1.1, 1.047, C.red, { rotZ: -0.07, zone: "FB", cast: false });
+  addBox(gFB, 0.17, 0.21, 0.012, 1.08, 1.12, 1.047, C.ink, { rotZ: 0.04, zone: "FB", cast: false });
 
   /* ---- C 靠墙备选（主厅东墙靠隔墙处） ---- */
   const gC = new THREE.Group();
