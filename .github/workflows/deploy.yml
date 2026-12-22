@@ -40,7 +40,19 @@ jobs:
         # 两者都是「有则更好」的增强项：即使它们内部出错也不会让这一步失败。
         # 失败时把关键错误行同时写成 annotation，便于在无法读取 job 日志时定位。
         run: |
-          npm run build > /tmp/diagonal-build.log 2>&1 || BUILD_CODE=$?
+          # next/font 每次构建都会现拉 Google Fonts，偶发拉取失败（Failed to find font override values）
+          # 会让整轮部署静默跳过，这里只针对该错误最多重试 3 次。
+          BUILD_CODE=0
+          for attempt in 1 2 3; do
+            BUILD_CODE=0
+            npm run build > /tmp/diagonal-build.log 2>&1 || BUILD_CODE=$?
+            if [ "$BUILD_CODE" -eq 0 ]; then break; fi
+            if ! grep -q "next/font" /tmp/diagonal-build.log; then break; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::next/font fetch failed (attempt ${attempt}/3), retrying in 5s"
+              sleep 5
+            fi
+          done
           cat /tmp/diagonal-build.log
           if [ "${BUILD_CODE:-0}" -ne 0 ]; then
             echo "::group::Build failure detail"
