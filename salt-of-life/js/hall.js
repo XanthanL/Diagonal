@@ -147,8 +147,6 @@ const btnTour = doc.getElementById("btn-tour");
 const btnTop = doc.getElementById("btn-top");
 const btnWalk = doc.getElementById("btn-walk");
 const btnReset = doc.getElementById("btn-reset");
-const btnExplore = doc.getElementById("btn-explore");
-const deckOn = doc.documentElement.classList.contains("deck");
 const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 let impl = null;        // 3D 实现（initScene 写入）
@@ -413,13 +411,6 @@ if (btnWalk) {
     else impl.enterWalk();
   });
 }
-if (btnExplore) {
-  btnExplore.addEventListener("click", function () {
-    if (!impl || !impl.isReady) return;
-    if (impl.walkActive && impl.walkActive()) impl.exitWalk();
-    else impl.toggleGate();
-  });
-}
 
 doc.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
@@ -427,9 +418,8 @@ doc.addEventListener("keydown", function (e) {
     impl.exitWalk();
     return;
   }
-  if (panel && !panel.hidden) { closePanel(); return; }
-  if (tour) { endTour(); return; }
-  if (impl && impl.gateOn && impl.gateOn()) impl.setGate(false);
+  if (panel && !panel.hidden) closePanel();
+  else if (tour) endTour();
 });
 
 /* ---------------------------------------------------------------------------
@@ -472,16 +462,6 @@ function initScene() {
   controls.addEventListener("start", function () {
     stopTourByUser();
   });
-
-  /* 缩放推进模式：默认把滚轮 / 拖拽让给翻层，点「自由探索」才由 3D 接管 */
-  let gate = !deckOn;
-  let sceneOn = true;
-  if (deckOn) {
-    const hallScene = frame.closest("[data-scene]");
-    sceneOn = !!hallScene && hallScene.classList.contains("is-front");
-  }
-  controls.enabled = gate;
-  if (canvas) canvas.style.touchAction = gate ? "none" : "pan-y";
 
   /* ---- 灯光 ---- */
   scene.add(new THREE.HemisphereLight(0xfff6ea, 0x2a2a34, 1.2));
@@ -1161,24 +1141,6 @@ function initScene() {
   const savedOrbit = { p: new THREE.Vector3(), t: new THREE.Vector3() };
   const walk = { yaw: 0, pitch: -0.04, keys: { f: false, b: false, l: false, r: false }, dragging: false, lastX: 0, lastY: 0 };
 
-  function syncInteract() {
-    controls.enabled = gate && mode === "orbit" && !flight;
-    if (canvas) canvas.style.touchAction = gate ? "none" : "pan-y";
-    if (deckOn) doc.body.classList.toggle("hall-live", gate);
-    if (btnExplore) {
-      btnExplore.classList.toggle("is-on", gate);
-      btnExplore.textContent = gate ? "退出探索" : "自由探索";
-    }
-  }
-  function deckHint() {
-    return gate ? "拖拽旋转 · 滚轮缩放 · 点击点位查看" : "点击点位查看 · 点「自由探索」可拖拽 / 缩放";
-  }
-  function setGate(on) {
-    gate = !!on;
-    syncInteract();
-    if (mode !== "walk") setHint(deckHint());
-  }
-
   function aspectFactor() {
     const a = camera.aspect || 1.6;
     return a < 1.35 ? Math.min(2.15, 1.35 / a) : 1;
@@ -1210,7 +1172,7 @@ function initScene() {
     const d = dur == null ? 1050 : dur;
     if (reduced || d === 0) {
       flight = null;
-      syncInteract();
+      controls.enabled = true;
       setCamera(v.p, v.t);
       return;
     }
@@ -1257,8 +1219,7 @@ function initScene() {
     savedOrbit.p.copy(camera.position);
     savedOrbit.t.copy(controls.target);
     mode = "walk";
-    if (deckOn) { gate = true; syncInteract(); }
-    else controls.enabled = false;
+    controls.enabled = false;
     camera.position.set(0.3, 1.56, 2.5);
     walk.yaw = 0;
     walk.pitch = -0.16;
@@ -1281,8 +1242,7 @@ function initScene() {
     camera.position.copy(savedOrbit.p);
     controls.target.copy(savedOrbit.t);
     camera.lookAt(controls.target);
-    if (deckOn) gate = false;
-    syncInteract();
+    controls.enabled = true;
     controls.update();
     doc.body.classList.remove("walk-on");
     if (btnWalk) {
@@ -1290,7 +1250,7 @@ function initScene() {
       btnWalk.textContent = "漫游";
     }
     if (walkPad) walkPad.hidden = true;
-    setHint(deckHint());
+    setHint("拖拽旋转 · 滚轮缩放 · 点击点位查看");
     closePanel();
   }
   function updateWalk(dt) {
@@ -1372,11 +1332,11 @@ function initScene() {
     stopTourByUser();
     if (flight) {
       flight = null;
-      syncInteract();
+      controls.enabled = mode === "orbit";
       controls.update();
     }
     down = { x: e.clientX, y: e.clientY, t: performance.now(), pid: e.pointerId };
-    if (mode === "walk" && gate) {
+    if (mode === "walk") {
       walk.dragging = true;
       walk.lastX = e.clientX;
       walk.lastY = e.clientY;
@@ -1441,7 +1401,7 @@ function initScene() {
       camera.lookAt(controls.target);
       if (k >= 1) {
         flight = null;
-        syncInteract();
+        controls.enabled = mode === "orbit";
         controls.update();
       }
     } else if (mode === "walk") {
@@ -1484,7 +1444,7 @@ function initScene() {
   }
 
   function startLoop() {
-    if (running || !visible || doc.hidden || !sceneOn) return;
+    if (running || !visible || doc.hidden) return;
     running = true;
     lastT = 0;
     rafId = requestAnimationFrame(frameLoop);
@@ -1521,18 +1481,7 @@ function initScene() {
   }
   doc.addEventListener("visibilitychange", function () {
     if (doc.hidden) stopLoop();
-    else if (visible && sceneOn) startLoop();
-  });
-
-  /* 缩放推进：只有展厅这一层在前台时才渲染，滚走即停 */
-  doc.addEventListener("deck:scene", function (e) {
-    sceneOn = !!(e.detail && e.detail.hall);
-    if (sceneOn) {
-      resize();
-      startLoop();
-    } else {
-      stopLoop();
-    }
+    else if (visible) startLoop();
   });
 
   // 字体加载后重绘屏幕文字并重新量测标签
@@ -1545,8 +1494,6 @@ function initScene() {
     });
   }
 
-  syncInteract();
-  if (deckOn) setHint(deckHint());
   startLoop();
   startETimer();
   if (fallbackEl) fallbackEl.hidden = true;
@@ -1558,17 +1505,14 @@ function initScene() {
     walkActive: function () { return mode === "walk"; },
     enterWalk: enterWalk,
     exitWalk: exitWalk,
-    gateOn: function () { return gate; },
-    setGate: setGate,
-    toggleGate: function () { setGate(!gate); },
     overview: function () {
       flight = null;
-      syncInteract();
+      controls.enabled = mode === "orbit";
       flyTo("overview");
     },
     top: function () {
       flight = null;
-      syncInteract();
+      controls.enabled = mode === "orbit";
       flyTo("top");
     },
     select: function (id, opts) {

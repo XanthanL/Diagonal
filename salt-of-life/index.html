@@ -67,10 +67,8 @@
   </header>
 
   <main id="main">
-    <div class="deck-spacer" data-deck-spacer aria-hidden="true"></div>
-
     <!-- ============================ HERO ============================ -->
-    <section class="hero scene" id="top" data-scene data-chapter="top" data-label="首屏">
+    <section class="hero" id="top">
       <div class="hero-meta">
         <span>生命之盐 · 项目回顾展</span>
         <span class="hm-mid">THE SALT OF LIFE — REVIEW EXHIBITION</span>
@@ -79,12 +77,12 @@
 
       <div class="hero-body">
         <div class="hero-main">
-          <p class="hero-kicker" data-para-abs><span class="hk-line" aria-hidden="true"></span>EXHIBITION 2027 / 02.06 — 03.05</p>
+          <p class="hero-kicker" data-para="-0.04" data-para-abs><span class="hk-line" aria-hidden="true"></span>EXHIBITION 2027 / 02.06 — 03.05</p>
 
           <h1 class="hero-title" aria-label="日常物、记忆与未竟的对话">
-            <span class="ht-l1" data-para-abs>日常物、</span>
-            <span class="ht-l2" data-para-abs>记忆</span>
-            <span class="ht-l3" data-para-abs>与未竟的对话</span>
+            <span class="ht-l1" data-para="-0.06" data-para-abs>日常物、</span>
+            <span class="ht-l2" data-para="-0.10" data-para-abs>记忆</span>
+            <span class="ht-l3" data-para="-0.14" data-para-abs>与未竟的对话</span>
           </h1>
 
           <div class="hero-foot">
@@ -105,13 +103,13 @@
           </div>
         </div>
 
-        <aside class="hero-side" aria-hidden="true" data-para-abs>
+        <aside class="hero-side" aria-hidden="true" data-para="0.16" data-para-abs>
           <div class="hs-top">
             <span>项目回顾展</span>
             <span>NO. 01—06</span>
           </div>
           <div class="hs-year">2027</div>
-          <div class="hs-stamp" data-para-abs>
+          <div class="hs-stamp" data-para="-0.10" data-para-abs>
             <svg viewBox="0 0 200 200" role="presentation">
               <g class="stamp-rot">
                 <defs>
@@ -149,8 +147,8 @@
     </section>
 
     <!-- ============================ 01 缘起 ============================ -->
-    <section class="sec scene" id="origin" data-scene data-chapter="origin" data-label="01 缘起">
-      <span class="sec-deco" aria-hidden="true">01</span>
+    <section class="sec" id="origin">
+      <span class="sec-deco" aria-hidden="true" data-para="0.16">01</span>
       <div class="wrap">
         <header class="sec-head reveal">
           <div class="sh-top">
@@ -164,21 +162,12 @@
           <p class="origin-lead reveal">这场展览不把 2026 年《生命的盐》当作已经完成的成果来陈列，而是把它重新打开为一个<em>开放的探究领域</em>：回看这些实践产生了什么认识、知识如何产生、哪些记忆意义未能形成，以及研究方法仍有哪些局限。</p>
 
           <blockquote class="stance reveal">
-            <span class="stance-mark" aria-hidden="true">“</span>
+            <span class="stance-mark" aria-hidden="true" data-para="-0.12">“</span>
             <p class="stance-k">核心概念立场 / POSITION</p>
             <p class="stance-p">不预设盐本身承载集体或工业记忆，而是探究记忆意义如何通过身体接触、地方历史、社会关系和艺术媒介产生、变化或缺失。</p>
           </blockquote>
         </div>
 
-      </div>
-    </section>
-
-    <section class="sec scene" id="aims" data-scene data-chapter="origin" data-label="01 展览目标 1">
-      <div class="wrap">
-        <header class="scene-mini reveal">
-          <span class="sm-k">01 / 展览目标</span>
-          <span class="sm-c">AIMS 01—04</span>
-        </header>
         <ol class="aims">
           <li class="aim reveal">
             <span class="aim-no">01</span>
@@ -208,17 +197,6 @@
               <p>以低门槛、非记录默认的互动，让观众回应、质疑、补充或拒绝叙事。春节期间自贡人流较多，核心团队驻场，便于收集反馈和后续访谈。</p>
             </div>
           </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec scene" id="aims-2" data-scene data-chapter="origin" data-label="01 展览目标 2">
-      <div class="wrap">
-        <header class="scene-mini reveal">
-          <span class="sm-k">01 / 展览目标</span>
-          <span class="sm-c">AIMS 05—07</span>
-        </header>
-        <ol class="aims">
           <li class="aim reveal">
             <span class="aim-no">05</span>
             <div class="aim-b">
@@ -245,7 +223,7 @@
     </section>
 
     <!-- ============================ 02 云展厅 ============================ -->
-    <section class="sec sec-dark scene" id="hall" data-scene data-chapter="hall" data-label="02 云展厅">
+    <section class="sec sec-dark" id="hall">
       <div class="wrap">
         <div class="hall-frame reveal" id="hall-frame">
           <canvas id="hall-canvas" role="img" aria-label="SaltArt Space 盐空间展厅三维模型：开间 3.3 米、进深 5.6 米；入口在南侧，经西侧 1.2 米通道绕过隔墙进入主厅；西墙为互动竖屏与平板实物，北墙为循环大屏，东墙为墙面照片与网站，隔墙背面为驻留回顾、正面为可能的以后。"></canvas>
@@ -258,7 +236,6 @@
             <button class="hbtn" id="btn-tour" type="button">导览</button>
             <button class="hbtn" id="btn-top" type="button">俯视</button>
             <button class="hbtn" id="btn-walk" type="button">漫游</button>
-            <button class="hbtn hbtn-live" id="btn-explore" type="button">自由探索</button>
             <button class="hbtn" id="btn-reset" type="button">复位</button>
           </div>
           <div class="hall-hint" id="hall-hint">拖拽旋转 · 滚轮缩放 · 点击点位查看</div>
@@ -305,8 +282,8 @@
     </section>
 
     <!-- ============================ 03 五个板块 ============================ -->
-    <section class="sec scene" id="zones" data-scene data-chapter="zones" data-label="03 板块 B">
-      <span class="sec-deco" aria-hidden="true">03</span>
+    <section class="sec" id="zones">
+      <span class="sec-deco" aria-hidden="true" data-para="0.16">03</span>
       <div class="wrap">
         <header class="sec-head reveal">
           <div class="sh-top">
@@ -317,8 +294,8 @@
         </header>
 
         <!-- B 项目介绍 -->
-        <article class="zone reveal">
-          <div class="zone-side">
+        <article class="zone reveal" id="zone-b">
+          <div class="zone-side" data-para="0.10">
             <span class="zone-letter">B</span>
             <span class="zone-idx">板块 01 / 点位 B</span>
           </div>
@@ -343,14 +320,9 @@
           </div>
         </article>
 
-      </div>
-    </section>
-
-    <section class="sec scene" id="zone-a" data-scene data-chapter="zones" data-label="03 板块 A·D·C">
-      <div class="wrap">
         <!-- A / D / C 作品对话 -->
-        <article class="zone reveal">
-          <div class="zone-side">
+        <article class="zone reveal" id="zone-a">
+          <div class="zone-side" data-para="0.10">
             <span class="zone-letter">A</span>
             <span class="zone-letter-sub">D · C</span>
             <span class="zone-idx">板块 02 / 点位 A · D · C</span>
@@ -374,18 +346,7 @@
               </div>
             </div>
 
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="sec scene" id="zone-story" data-scene data-chapter="zones" data-label="03 物件故事">
-      <div class="wrap">
-        <header class="scene-mini reveal">
-          <span class="sm-k">03 / 板块 02 · 物件故事</span>
-          <span class="sm-c">STORY CLUES</span>
-        </header>
-        <div class="obj-picker" aria-label="物件故事线索">
+            <div class="obj-picker" aria-label="物件故事线索">
               <p class="obj-label"><span>选一张物件卡</span>示例故事线索 / STORY CLUES</p>
               <div class="obj-cards" role="group" aria-label="日常物卡片">
                 <button class="obj-card" type="button" data-obj="fan" aria-pressed="true"><span class="oc-a">风扇</span><span class="oc-x">×</span><span class="oc-b">菜叶</span></button>
@@ -409,14 +370,12 @@
               <p class="tn-k">技术路线 / NOTE</p>
               <p>首期以「预置素材 + 平板 / 手机 + 基础文本选项」为稳妥版；JEV / LLM 对话、圆桌投影或 AI 视频生成可作为可选升级。AI 生成内容仅作叙事提示和视觉转场，需标注「AI 辅助」，不作为研究证据，不默认保存。观众可跳过问题、不录音、不提交个人信息。</p>
             </div>
-      </div>
-    </section>
+          </div>
+        </article>
 
-    <section class="sec scene" id="zone-e" data-scene data-chapter="zones" data-label="03 板块 E">
-      <div class="wrap">
         <!-- E 影像重现 -->
-        <article class="zone reveal">
-          <div class="zone-side">
+        <article class="zone reveal" id="zone-e">
+          <div class="zone-side" data-para="0.10">
             <span class="zone-letter">E</span>
             <span class="zone-idx">板块 03 / 点位 E</span>
           </div>
@@ -438,14 +397,10 @@
             </div>
           </div>
         </article>
-      </div>
-    </section>
 
-    <section class="sec scene" id="zone-f" data-scene data-chapter="zones" data-label="03 板块 F">
-      <div class="wrap">
         <!-- F 驻留回顾 -->
-        <article class="zone reveal">
-          <div class="zone-side">
+        <article class="zone reveal" id="zone-f">
+          <div class="zone-side" data-para="0.10">
             <span class="zone-letter">F</span>
             <span class="zone-idx">板块 04 / 点位 F</span>
           </div>
@@ -498,14 +453,10 @@
             </div>
           </div>
         </article>
-      </div>
-    </section>
 
-    <section class="sec scene" id="zone-fb" data-scene data-chapter="zones" data-label="03 板块 FB">
-      <div class="wrap">
         <!-- 可能的以后 -->
-        <article class="zone reveal">
-          <div class="zone-side">
+        <article class="zone reveal" id="zone-fb">
+          <div class="zone-side" data-para="0.10">
             <span class="zone-letter zone-letter-sm">FB</span>
             <span class="zone-idx">板块 05 / 隔墙正面</span>
           </div>
@@ -523,8 +474,8 @@
     </section>
 
     <!-- ============================ 04 MMPC ============================ -->
-    <section class="sec sec-mmpc scene" id="mmpc" data-scene data-chapter="mmpc" data-label="04 MMPC">
-      <span class="sec-deco" aria-hidden="true">04</span>
+    <section class="sec sec-mmpc" id="mmpc">
+      <span class="sec-deco" aria-hidden="true" data-para="0.16">04</span>
       <div class="wrap">
         <header class="sec-head reveal">
           <div class="sh-top">
@@ -547,8 +498,8 @@
     </section>
 
     <!-- ============================ 05 伦理 ============================ -->
-    <section class="sec scene" id="ethics" data-scene data-chapter="ethics" data-label="05 伦理 1">
-      <span class="sec-deco" aria-hidden="true">05</span>
+    <section class="sec" id="ethics">
+      <span class="sec-deco" aria-hidden="true" data-para="0.16">05</span>
       <div class="wrap">
         <header class="sec-head reveal">
           <div class="sh-top">
@@ -587,17 +538,6 @@
               <p>参与者代码、限制访问、共享设备不保留个人数据；公共网站与受限研究数据分离。</p>
             </div>
           </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec scene" id="ethics-2" data-scene data-chapter="ethics" data-label="05 伦理 2">
-      <div class="wrap">
-        <header class="scene-mini reveal">
-          <span class="sm-k">05 / 研究伦理与数据原则</span>
-          <span class="sm-c">ETHICS 05—08</span>
-        </header>
-        <ol class="ethics-list ethics-list-2">
           <li class="eth reveal">
             <span class="eth-no">05</span>
             <div class="eth-body">
@@ -631,8 +571,8 @@
     </section>
 
     <!-- ============================ 06 明信片 ============================ -->
-    <section class="sec sec-red scene" id="postcard" data-scene data-chapter="postcard" data-label="06 明信片">
-      <span class="sec-deco" aria-hidden="true">06</span>
+    <section class="sec sec-red" id="postcard">
+      <span class="sec-deco" aria-hidden="true" data-para="0.16">06</span>
       <div class="wrap">
         <header class="sec-head sec-head-light reveal">
           <div class="sh-top">
@@ -692,7 +632,7 @@
   </main>
 
   <!-- ============================ FOOTER ============================ -->
-  <footer class="site-foot scene" id="foot" data-scene data-chapter="postcard" data-label="尾页">
+  <footer class="site-foot">
     <div class="wrap">
       <p class="foot-kicker">生命之盐 · 项目回顾展 / SALT OF LIFE</p>
       <p class="foot-title">日常物、记忆<br />与未竟的对话</p>
@@ -721,15 +661,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- 缩放推进 UI（仅 html.deck 显示） -->
-  <nav class="deck-rail" id="deck-rail" aria-label="逐层进度"></nav>
-  <div class="deck-nav" id="deck-nav">
-    <button class="deck-btn" id="deck-prev" type="button" aria-label="上一层">↑</button>
-    <span class="deck-count"><b id="deck-idx">01</b><span aria-hidden="true"> / </span><span id="deck-total">01</span></span>
-    <button class="deck-btn" id="deck-next" type="button" aria-label="下一层">↓</button>
-  </div>
-  <div class="deck-hint" id="deck-hint" aria-hidden="true"><span>滚动进入</span><i></i></div>
 
   <script src="./js/main.js"></script>
   <script type="module" src="./js/hall.js"></script>
