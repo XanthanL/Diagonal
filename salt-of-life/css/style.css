@@ -1094,68 +1094,6 @@ body.walk-on #hall-canvas { cursor: crosshair; }
 .dock-btn.is-on { background: var(--paper); color: var(--ink); }
 .dock-btn.is-on .db-l { color: var(--red); }
 
-/* 动线与现场 notes */
-.hall-route {
-  margin-top: clamp(26px, 3.4vw, 44px);
-  border-top: 1px solid rgba(250, 250, 248, 0.22);
-  padding-top: 18px;
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 10px 24px;
-  align-items: baseline;
-}
-.hr-k {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: rgba(250, 250, 248, 0.55);
-  text-transform: uppercase;
-}
-.hr-steps {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: rgba(250, 250, 248, 0.9);
-}
-.hr-steps li { display: inline-flex; align-items: center; }
-.hr-steps li:not(:last-child)::after {
-  content: "→";
-  color: var(--red);
-  margin: 0 9px;
-  font-size: 11px;
-}
-.hr-note { grid-column: 2; font-size: 12.5px; color: rgba(250, 250, 248, 0.5); }
-
-.visit-notes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid rgba(250, 250, 248, 0.22);
-  margin-top: clamp(26px, 3vw, 40px);
-}
-.vn { padding: 18px 24px 0 0; }
-.vn + .vn { padding-left: 24px; border-left: 1px solid rgba(250, 250, 248, 0.16); }
-.vn-k {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: rgba(250, 250, 248, 0.5);
-  text-transform: uppercase;
-}
-.vn-v {
-  margin-top: 8px;
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
-  line-height: 1.32;
-  color: var(--paper);
-}
-.vn-d { margin-top: 8px; font-size: 12.5px; line-height: 1.78; color: rgba(250, 250, 248, 0.58); }
-
 /* ============================================================================
    03 五个板块
    ========================================================================== */
@@ -1916,12 +1854,6 @@ body.walk-on #hall-canvas { cursor: crosshair; }
   }
   .hall-dock::-webkit-scrollbar { display: none; }
   .dock-btn { flex: 0 0 auto; border-right: 1px solid rgba(250, 250, 248, 0.14); padding: 10px 12px; }
-  .hall-route { grid-template-columns: 1fr; gap: 8px; }
-  .hr-note { grid-column: 1; }
-  .visit-notes { grid-template-columns: 1fr; }
-  .vn { padding: 14px 0 16px; border-top: 1px solid rgba(250, 250, 248, 0.14); }
-  .vn:first-child { border-top: 0; }
-  .vn + .vn { padding-left: 0; border-left: 0; }
 
   .pc-grid { grid-template-columns: 1fr; }
   .pc-placeholder, .postcard { min-height: 280px; }
