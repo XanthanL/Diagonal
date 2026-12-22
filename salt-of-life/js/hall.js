@@ -412,6 +412,45 @@ if (btnWalk) {
   });
 }
 
+/* 全屏云游：整块云展厅上屏，进入后隐藏光标（退出靠浏览器 Esc，不做提示） */
+const btnFull = doc.getElementById("btn-full");
+const hallSection = doc.getElementById("hall");
+function fsElement() {
+  return doc.fullscreenElement || doc.webkitFullscreenElement || null;
+}
+function syncFull() {
+  const on = !!hallSection && fsElement() === hallSection;
+  doc.documentElement.classList.toggle("hall-fs", on);
+  if (btnFull) {
+    btnFull.classList.toggle("is-on", on);
+    btnFull.textContent = on ? "退出全屏" : "全屏";
+  }
+}
+if (btnFull) {
+  if (!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled)) {
+    btnFull.hidden = true;
+  } else {
+    btnFull.addEventListener("click", function () {
+      if (fsElement()) {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (exit) {
+          const p = exit.call(doc);
+          if (p && p.catch) p.catch(function () {});
+        }
+      } else if (hallSection) {
+        const req = hallSection.requestFullscreen || hallSection.webkitRequestFullscreen;
+        if (req) {
+          const p = req.call(hallSection);
+          if (p && p.catch) p.catch(function () {});
+        }
+      }
+    });
+  }
+}
+doc.addEventListener("fullscreenchange", syncFull);
+doc.addEventListener("webkitfullscreenchange", syncFull);
+syncFull();
+
 doc.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   if (impl && impl.walkActive && impl.walkActive()) {
