@@ -593,8 +593,8 @@ function initScene() {
   // 南墙（剖切矮墙，入口门洞 x ∈ [-0.28, 0.82]，宽 1.1 m）
   addBox(world, 1.44, 0.42, 0.14, -1.0, 0.21, 2.87, C.wall, { edges: true, edgeMat: wallEdgeMat, rough: 1 });
   addBox(world, 0.9, 0.42, 0.14, 1.27, 0.21, 2.87, C.wall, { edges: true, edgeMat: wallEdgeMat, rough: 1 });
-  // 隔墙：x ∈ [-0.45, 1.65]，z = 0.95，厚 0.10，高 1.05（剖切）
-  addBox(world, 2.1, 1.05, 0.1, 0.6, 0.525, PARTITION_Z, C.wall, { edges: true, edgeMat: wallEdgeMat, rough: 1 });
+  // 隔墙：x ∈ [-0.45, 1.65]，z = 0.95，厚 0.10，通高 2.55（与北 / 东墙同高）
+  addBox(world, 2.1, WALL_H, 0.1, 0.6, WALL_H / 2, PARTITION_Z, C.wall, { edges: true, edgeMat: wallEdgeMat, rough: 1 });
 
   /* ---- 入口地垫 ---- */
   const matC = makeCanvasTexture(512, 192, function (g, w, h) {
