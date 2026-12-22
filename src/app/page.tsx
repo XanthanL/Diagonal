@@ -14,6 +14,16 @@ import { HeroAxis } from "@/components/HeroAxis";
 // 与 CSS 的 --ease-out 同一条曲线，避免 JS 与 CSS 两套手感
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+// 标题下的「最新子项目」入口：固定占位，换专题只改这一处（href + 翻译键）
+const FEATURED_SUBPROJECT = {
+  href: "/salt-of-life/",
+  titleKey: "saltOfLifeTitle",
+  kindKey: "saltOfLifeKind",
+  dateKey: "saltOfLifeStatus",
+  placeKey: "saltOfLifePlace",
+  ctaKey: "featuredEnter",
+} as const;
+
 // 组进入：装饰性，必须够快且不阻塞交互
 const groupItem = {
   initial: { opacity: 0, transform: "translateY(12px)" },
@@ -271,6 +281,51 @@ export default function Home() {
             </span>
             <HeroAxis />
           </motion.h1>
+
+          {/* 标题下的最新子项目入口：换专题只改 FEATURED_SUBPROJECT */}
+          <motion.div
+            initial={{ opacity: 0, transform: "translateY(12px)" }}
+            animate={{ opacity: 1, transform: "translateY(0px)" }}
+            transition={{ delay: 0.3, duration: 0.5, ease: EASE_OUT }}
+          >
+            <Link
+              href={FEATURED_SUBPROJECT.href}
+              className="featured-project press-card group relative flex flex-col overflow-hidden border border-black/15 md:flex-row md:items-stretch"
+            >
+              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-diagonal-red" />
+              <div className="min-w-0 flex-1 py-5 pl-6 pr-5 md:py-7 md:pl-9 md:pr-8">
+                {/* 用 div 不用 p：草木主题把首屏 section 里的 p 统一放大到 1.08rem */}
+                <div
+                  className="archive-text flex items-center gap-2 text-[10px] opacity-65"
+                  style={{ letterSpacing: "0.24em" }}
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 bg-diagonal-red" />
+                  {t(lang, "featuredLabel")}
+                </div>
+                <h2 className="mt-3 font-serif text-2xl font-bold leading-tight tracking-tight md:text-4xl">
+                  {t(lang, FEATURED_SUBPROJECT.titleKey)}
+                </h2>
+                <div
+                  className="archive-text mt-3 text-[10px] leading-relaxed opacity-60"
+                  style={{ letterSpacing: "0.14em" }}
+                >
+                  {t(lang, FEATURED_SUBPROJECT.kindKey)} · {t(lang, FEATURED_SUBPROJECT.dateKey)} ·{" "}
+                  {t(lang, FEATURED_SUBPROJECT.placeKey)}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 bg-diagonal-red px-6 py-4 text-background md:w-48 md:flex-none md:flex-col md:justify-center md:gap-2 md:px-5 md:py-0">
+                <span className="font-serif text-lg font-bold leading-none md:text-xl">
+                  {t(lang, FEATURED_SUBPROJECT.ctaKey)}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-2xl leading-none transition-transform duration-200 ease-out-strong group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </div>
+            </Link>
+          </motion.div>
 
           <div className="md:flex md:items-end md:justify-between md:gap-16">
             <motion.div

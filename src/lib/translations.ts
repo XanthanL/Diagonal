@@ -39,6 +39,11 @@ export const translations = {
     saltOfLifeDesc:
       "生命之盐项目回顾展云版本：2027.02.06 — 03.05 于自贡 SaltArt Space。五个板块回看 2026 年《生命的盐》，并可进入 3D 展厅环视、导览、俯视与漫游。",
     saltOfLifeStatus: "2027.02.06 — 03.05",
+    // 标题下的「最新子项目」入口（FEATURED_SUBPROJECT 唯一配置点在 page.tsx）
+    featuredLabel: "最新专题 / LATEST PROJECT",
+    featuredEnter: "进入展厅",
+    saltOfLifeKind: "生命之盐 · 项目回顾展",
+    saltOfLifePlace: "自贡 SaltArt Space",
     // Vacuum Salt（子项目入口，独立 Next app，由 merge-vacuum.js 并入 /vacuum-salt/）
     vacuumSaltLabel: "SUBPROJECT · VACUUM SALT",
     vacuumSaltTitle: "真空制盐",
@@ -116,6 +121,11 @@ export const translations = {
     saltOfLifeDesc:
       "Cloud edition of The Salt of Life review exhibition: 2027.02.06 — 03.05 at SaltArt Space, Zigong. Five sections revisit the 2026 project, with an explorable 3D gallery — orbit, guided tour, top view, and first-person walk.",
     saltOfLifeStatus: "2027.02.06 — 03.05",
+    // Featured latest-subproject entry under the hero wordmark (configured in page.tsx)
+    featuredLabel: "LATEST PROJECT",
+    featuredEnter: "Enter gallery",
+    saltOfLifeKind: "The Salt of Life · Review Exhibition",
+    saltOfLifePlace: "SaltArt Space, Zigong",
     // Vacuum Salt (sub-project entry; separate Next app merged into /vacuum-salt/)
     vacuumSaltLabel: "SUBPROJECT · VACUUM SALT",
     vacuumSaltTitle: "Vacuum Salt",
